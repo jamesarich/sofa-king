@@ -6,6 +6,7 @@ import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.HttpClientEngineFactory
 import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.HttpRequestBuilder
 import kotlinx.io.IOException
 
 /** The platform's HTTP engine: OkHttp on Android and the JVM, Darwin on Apple, curl on Linux, fetch on the web. */
@@ -13,6 +14,9 @@ internal expect val httpEngine: HttpClientEngineFactory<*>
 
 /** True where the engine reports a failed request as a Throwable that is not an Exception: a browser's failed fetch. */
 internal expect val engineFailsWithErrors: Boolean
+
+/** Lets the request finish after the page that sent it is gone, where the engine is a browser's fetch; elsewhere nothing. */
+internal expect fun HttpRequestBuilder.outliveThePage()
 
 /** The app's one connection pool. Every client shares it and none closes it, so it lives as long as the process. */
 internal val sharedHttpEngine: HttpClientEngine by lazy { httpEngine.create() }

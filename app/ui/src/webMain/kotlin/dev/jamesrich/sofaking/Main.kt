@@ -3,6 +3,7 @@ package dev.jamesrich.sofaking
 import androidx.compose.ui.window.ComposeViewport
 import dev.jamesrich.sofaking.data.AppStorage
 import dev.jamesrich.sofaking.data.inBrowser
+import dev.jamesrich.sofaking.ui.PageLifecycle
 import dev.jamesrich.sofaking.ui.browserFullScreen
 import kotlinx.browser.document
 import kotlinx.browser.window
@@ -13,8 +14,9 @@ import org.w3c.dom.HTMLElement
 fun main() {
     initSofaKing(AppStorage.inBrowser())
     val fullScreen = browserFullScreen()
+    val lifecycle = PageLifecycle()
     val body = document.body!!
-    ComposeViewport(body) { App(windowFullScreen = fullScreen) }
+    ComposeViewport(body) { App(windowFullScreen = fullScreen, appLifecycle = lifecycle) }
     // The page opens with its body focused, which passes Compose no keys: the arrow keys did nothing until a click.
     focusCanvas(body, framesLeft = 60)
 }

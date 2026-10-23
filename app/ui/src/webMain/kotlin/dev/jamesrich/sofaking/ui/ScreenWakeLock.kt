@@ -48,4 +48,4 @@ private fun releaseWakeLock(lock: JsAny) {
     js("lock.release().catch(function () {});")
 }
 
-private fun pageVisible(): Boolean = js("document.visibilityState === 'visible'")
+internal fun pageVisible(): Boolean = js("document.visibilityState === 'visible'")

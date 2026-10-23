@@ -107,8 +107,9 @@ class SofaKingApi(
         http.get(sessionPath(id) + "/ad-break") { parameter("aheadMs", aheadMs) }.decode()
     }
 
+    /** Releases the session, also when it is the last thing a closing browser page sends. */
     internal suspend fun releaseSession(id: String) = call {
-        http.delete(sessionPath(id)).checkSuccess()
+        http.delete(sessionPath(id)) { outliveThePage() }.checkSuccess()
     }
 
     /** Claims a pairing code; the client built for this has no token yet. A wrong or spent code is a [SofaKingException] with [Wire.ErrorCode.PAIRING_INVALID]. */
@@ -185,7 +186,7 @@ class SofaKingApi(
     }
 
     internal suspend fun releaseVod(id: String) = call {
-        http.delete(vodPath(id)).checkSuccess()
+        http.delete(vodPath(id)) { outliveThePage() }.checkSuccess()
     }
 
     /** The server's id, time and [CapabilitiesDto]: what it offers beyond live TV. */

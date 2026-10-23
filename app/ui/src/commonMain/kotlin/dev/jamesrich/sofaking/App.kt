@@ -27,6 +27,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -81,7 +82,8 @@ import kotlin.math.abs
  * it once and calls [onPairingHandled], so a restored activity does not claim it again. [playItem] is a library item
  * to play from a `sofaking://vod` link, such as the Android TV home screen's Watch Next row, handed back the same way
  * through [onPlayItemHandled]. [windowFullScreen] is the host window's full screen where the app can switch it (a
- * desktop window, a browser page).
+ * desktop window, a browser page). [appLifecycle] is the lifecycle that opens and frees the stream where the host's
+ * own does not fit (a browser page's); without it the app uses the host's.
  */
 @Composable
 fun App(
@@ -91,6 +93,7 @@ fun App(
     playItem: String? = null,
     onPlayItemHandled: () -> Unit = {},
     windowFullScreen: WindowFullScreen? = null,
+    appLifecycle: LifecycleOwner? = null,
 ) {
     setSingletonImageLoaderFactory(::sofaKingImageLoader)
     SofaKingTheme {
@@ -101,7 +104,13 @@ fun App(
             LocalWindowFullScreen provides windowFullScreen,
         ) {
             Surface(modifier.fillMaxSize().trackLastInput(lastInput).arrowKeysMoveFocus(), color = MaterialTheme.colorScheme.background) {
-                SofaKingApp(pairing = pairing, onPairingHandled = onPairingHandled, playItem = playItem, onPlayItemHandled = onPlayItemHandled)
+                SofaKingApp(
+                    pairing = pairing,
+                    onPairingHandled = onPairingHandled,
+                    playItem = playItem,
+                    onPlayItemHandled = onPlayItemHandled,
+                    appLifecycle = appLifecycle,
+                )
             }
         }
     }
@@ -118,6 +127,7 @@ private fun SofaKingApp(
     onPairingHandled: () -> Unit = {},
     playItem: String? = null,
     onPlayItemHandled: () -> Unit = {},
+    appLifecycle: LifecycleOwner? = null,
 ) {
     val vm = viewModel { appGraph.lineupViewModel() }
     val libraryVm = viewModel { appGraph.libraryViewModel() }
@@ -201,7 +211,7 @@ private fun SofaKingApp(
     }
     val sessions = vm.sessions
     val scope = rememberCoroutineScope()
-    val lifecycleOwner = LocalLifecycleOwner.current
+    val lifecycleOwner = appLifecycle ?: LocalLifecycleOwner.current
     val lifecycle = lifecycleOwner.lifecycle
     // The server replaced the stream under the held session (new epoch, or a session it dropped and the app
     // reopened): the player reopens the item it holds for that channel at the new URL, metadata intact. A library
@@ -256,11 +266,11 @@ private fun SofaKingApp(
     // and intent and the item is prepared at its URL, at the live edge or still paused. A library item's screen
     // reopens it itself, where it was, and the library's other pages hold no stream.
     val currentTop by rememberUpdatedState(top)
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP, lifecycleOwner) {
         player.stop()
         sessions.releaseAsync()
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+    LifecycleEventEffect(Lifecycle.Event.ON_START, lifecycleOwner) {
         if (currentTop.playsLive && player.hasItem && player.status.value.state == PlaybackState.IDLE) {
             captionSync.effectiveUs = captionSync.advanceUs
             scope.launch { resume(player, sessions) }

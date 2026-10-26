@@ -26,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -37,6 +38,7 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
@@ -44,6 +46,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import dev.jamesrich.sofaking.data.Channel
 import dev.jamesrich.sofaking.data.GuideDensity
@@ -85,25 +88,64 @@ internal fun ChannelRow(
         ownFocus.mapIndexed { index, own -> if (initialFocus != null && index == initialIndex) initialFocus else own }
     }
     JumpToMinute(jump, cells, cellFocus, onJumpFinish)
+    var focusedMinute by remember { mutableStateOf<Long?>(null) }
 
     val density = LocalGuideDensity.current
     val compact = density == GuideDensity.COMPACT
     Row(Modifier.fillMaxWidth().height(rowHeight(density))) {
         ChannelPin(channel, isFavorite, compact, env)
         TimelineStrip(scrollState = env.scrollState, nowMinute = nowMinute, modifier = Modifier.weight(1f)) {
-            Row(Modifier.fillMaxHeight()) {
-                cells.forEachIndexed { index, cell ->
-                    GuideCellItem(
-                        channel = channel,
-                        cell = cell,
-                        airing = cell.program != null && cell.covers(nowMinute),
-                        env = env,
-                        compact = compact,
-                        focusRequester = cellFocus[index],
-                        modifier = Modifier.width(MINUTE_WIDTH * cell.minutes.toFloat()).fillMaxHeight(),
-                    )
-                }
+            // The focused cell stays composed wherever the strip scrolls, or a jump's scroll would drop the focus
+            // it just placed.
+            val pinned = listOfNotNull(jump?.minute, nowMinute.takeIf { initialFocus != null }, focusedMinute)
+            val span = env.composedSpan.value
+            val composed = remember(cells, span, pinned) { GuideTimeline.composedCells(cells, span, pinned) }
+            CellStrip(cells, composed, env.minutePx) { index ->
+                val cell = cells[index]
+                GuideCellItem(
+                    channel = channel,
+                    cell = cell,
+                    airing = cell.program != null && cell.covers(nowMinute),
+                    env = env,
+                    compact = compact,
+                    focusRequester = cellFocus[index],
+                    modifier = Modifier.fillMaxSize().onFocusChanged {
+                        if (it.hasFocus) {
+                            focusedMinute = cell.startMinute
+                        } else if (focusedMinute == cell.startMinute) {
+                            focusedMinute = null
+                        }
+                    },
+                )
             }
+        }
+    }
+}
+
+/**
+ * The whole window's width, with only the [composed] cells in it, each at its minute: a row of a day's programs
+ * composes the few hours around the visible strip rather than all of them.
+ */
+@Composable
+private fun CellStrip(
+    cells: List<GuideCell>,
+    composed: List<Int>,
+    minutePx: Float,
+    cell: @Composable (index: Int) -> Unit,
+) {
+    Layout(
+        content = { composed.forEach { index -> key(cells[index].startMinute) { cell(index) } } },
+        modifier = Modifier.fillMaxHeight(),
+    ) { measurables, constraints ->
+        fun x(minute: Long) = (minute * minutePx).roundToInt()
+        val width = x(cells.lastOrNull()?.endMinute ?: 0L)
+        val placeables = measurables.mapIndexed { k, measurable ->
+            val cell = cells[composed[k]]
+            val cellWidth = x(cell.endMinute) - x(cell.startMinute)
+            measurable.measure(Constraints.fixed(cellWidth, constraints.maxHeight))
+        }
+        layout(width, constraints.maxHeight) {
+            placeables.forEachIndexed { k, placeable -> placeable.place(x(cells[composed[k]].startMinute), 0) }
         }
     }
 }

@@ -2,6 +2,7 @@ package dev.jamesrich.sofaking.ui.guide
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +33,8 @@ internal class GuideRowEnv(
     val minutePx: Float,
     val minStickyTextPx: Float,
     val scrollState: ScrollState,
+    /** The minutes whose cells the rows compose, from [GuideTimeline.composedSpan]; it changes in whole steps. */
+    val composedSpan: State<LongRange>,
     val onCellFocus: (Channel, GuideCell) -> Unit,
     val onPlay: (Channel) -> Unit,
     val onToggleFavorite: (Channel) -> Unit,

@@ -251,4 +251,45 @@ class GuideTimelineTest {
         val result = cells(show("A", 0, 30, channelId = "7"))
         assertEquals("7", result.first { it.program != null }.program?.channelId)
     }
+
+    // composedSpan and composedCells
+
+    @Test
+    fun `the composed span is the visible strip and two hours either side in whole hours`() {
+        // 10 px a minute: scrolled to minute 300 with 150 minutes visible.
+        assertEquals(180L..600L, GuideTimeline.composedSpan(scrollPx = 3000, viewportPx = 1500, pxPerMinute = 10f))
+        // A scroll inside the same step keeps the span, so the rows do not recompose.
+        assertEquals(180L..600L, GuideTimeline.composedSpan(scrollPx = 3100, viewportPx = 1500, pxPerMinute = 10f))
+    }
+
+    @Test
+    fun `the composed span stays inside the window`() {
+        assertEquals(0L..300L, GuideTimeline.composedSpan(scrollPx = 0, viewportPx = 1500, pxPerMinute = 10f))
+        assertEquals(
+            1260L..1440L,
+            GuideTimeline.composedSpan(scrollPx = 13_900, viewportPx = 1500, pxPerMinute = 10f),
+        )
+    }
+
+    @Test
+    fun `a row composes the cells in the span and one more either side`() {
+        val halfHours = cells(*Array(48) { show("S$it", it * 30L, it * 30L + 30) })
+        // 120..240 covers cells 4 to 7; their neighbors 3 and 8 come too.
+        assertEquals((3..8).toList(), GuideTimeline.composedCells(halfHours, 120L..240L, emptyList()))
+    }
+
+    @Test
+    fun `a row also composes the cell under a pinned minute outside the span`() {
+        val halfHours = cells(*Array(48) { show("S$it", it * 30L, it * 30L + 30) })
+        assertEquals(
+            listOf(0, 1, 2, 40),
+            GuideTimeline.composedCells(halfHours, 0L..60L, listOf(1205L, 10L)),
+        )
+    }
+
+    @Test
+    fun `a long cell across the span is composed with its neighbors`() {
+        val result = cells(show("A", 0, 30), show("Long", 30, 600), show("B", 600, 630))
+        assertEquals(listOf(0, 1, 2), GuideTimeline.composedCells(result, 200L..300L, emptyList()))
+    }
 }

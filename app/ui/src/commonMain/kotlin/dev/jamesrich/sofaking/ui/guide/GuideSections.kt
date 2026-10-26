@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,11 +93,15 @@ internal fun rememberGuideRowEnv(
     val toggleFavoriteLabel = stringResource(Res.string.guide_toggle_favorite)
     val detailsLabel = stringResource(Res.string.guide_details)
     val laterLabel = stringResource(if (dayOffset == 0) Res.string.guide_later else Res.string.guide_later_day)
+    val composedSpan = remember(scrollState, minutePx) {
+        derivedStateOf { GuideTimeline.composedSpan(scrollState.value, scrollState.viewportSize, minutePx) }
+    }
     return remember(
         cellAiring, cellLater, cellNone, timeFormat, noListing, listingLoading, guideLoading, noGuide, guideOutOfDate,
         favoriteLabel,
         toggleFavoriteLabel, detailsLabel, laterLabel,
-        minutePx, minStickyTextPx, scrollState, onCellFocus, onPlay, onToggleFavorite, onOpenDetails, onJumpTo,
+        minutePx, minStickyTextPx, scrollState, composedSpan, onCellFocus, onPlay, onToggleFavorite, onOpenDetails,
+        onJumpTo,
     ) {
         GuideRowEnv(
             cellAiring = cellAiring,
@@ -113,6 +118,7 @@ internal fun rememberGuideRowEnv(
             minutePx = minutePx,
             minStickyTextPx = minStickyTextPx,
             scrollState = scrollState,
+            composedSpan = composedSpan,
             onCellFocus = onCellFocus,
             onPlay = onPlay,
             onToggleFavorite = onToggleFavorite,

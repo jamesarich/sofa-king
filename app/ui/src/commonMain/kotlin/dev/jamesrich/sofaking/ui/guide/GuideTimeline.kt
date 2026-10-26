@@ -63,6 +63,39 @@ internal object GuideTimeline {
     }
 
     /**
+     * The minutes a row composes cells for while the strip is scrolled by [scrollPx] and [viewportPx] wide: the visible
+     * ones and [COMPOSE_MARGIN_MINUTES] either side, widened to whole [COMPOSE_STEP_MINUTES] so a scroll recomposes
+     * the rows only when it crosses a step.
+     */
+    fun composedSpan(scrollPx: Int, viewportPx: Int, pxPerMinute: Float): LongRange {
+        val (start, end) = visibleSpan(scrollPx.toFloat(), viewportPx.toFloat(), pxPerMinute)
+        val from = (start - COMPOSE_MARGIN_MINUTES).coerceAtLeast(0L) / COMPOSE_STEP_MINUTES * COMPOSE_STEP_MINUTES
+        val to = (
+            (end + COMPOSE_MARGIN_MINUTES + COMPOSE_STEP_MINUTES - 1) / COMPOSE_STEP_MINUTES *
+                COMPOSE_STEP_MINUTES
+            )
+            .coerceAtMost(WINDOW_MINUTES)
+        return from..to
+    }
+
+    /**
+     * Indices of the [cells] a row composes for [span]: those overlapping it, one more either side so Left and Right
+     * always find a neighbor to focus, and the cells covering the [pinned] minutes (a pending jump, the first focus),
+     * whose focus requesters must be attached wherever the strip is. In order, without repeats.
+     */
+    fun composedCells(cells: List<GuideCell>, span: LongRange, pinned: List<Long>): List<Int> {
+        val first = cells.indexOfFirst { it.endMinute > span.first }
+        val last = cells.indexOfLast { it.startMinute < span.last }
+        val around = if (first >= 0 && last >= first) {
+            (first - 1).coerceAtLeast(0)..(last + 1).coerceAtMost(cells.lastIndex)
+        } else {
+            IntRange.EMPTY
+        }
+        val extra = pinned.map { cellIndexAt(cells, it) }.filter { it >= 0 && it !in around }
+        return if (extra.isEmpty()) around.toList() else (around + extra).distinct().sorted()
+    }
+
+    /**
      * Covers `[windowStart, windowEnd)` with cells that tile it exactly, in order.
      *
      * Programs are taken in start order and clipped to the window. Overlap rule: the
@@ -88,3 +121,9 @@ internal object GuideTimeline {
         return cells
     }
 }
+
+/** Minutes either side of the visible strip whose cells are composed, so a short scroll finds them ready. */
+internal const val COMPOSE_MARGIN_MINUTES = 120L
+
+/** The composed span moves in steps of this many minutes. */
+internal const val COMPOSE_STEP_MINUTES = 60L

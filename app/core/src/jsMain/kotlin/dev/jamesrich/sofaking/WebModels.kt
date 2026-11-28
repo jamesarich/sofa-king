@@ -62,6 +62,9 @@ class WebSettingsState(
     val recentChannels: Array<String>,
     val guideFilter: String?,
     val lastChannel: String?,
+    /** `AUTO`, `BUTTON` or `OFF`: how the player meets an intro, and the end credits. */
+    val skipIntros: String = "BUTTON",
+    val skipCredits: String = "BUTTON",
 )
 
 @JsExport
@@ -83,6 +86,14 @@ class WebTracks(
     val openAudio: Int?,
     val subtitleIndex: Int?,
 )
+
+/**
+ * The intro or credits the player is in, as this browser's skip settings meet it: [kind] is `intro` or `credits`,
+ * [endMs] where skipping lands in the item, [auto] when it skips itself after a countdown, and [runsToEnd] for credits
+ * that end with the item, so that skipping them means what plays next.
+ */
+@JsExport
+class WebSkip(val kind: String, val endMs: Double, val auto: Boolean, val runsToEnd: Boolean)
 
 /** A subtitle's text between two places in the item. */
 @JsExport
@@ -265,6 +276,8 @@ internal fun AppSettings.toWeb() = WebSettingsState(
     recentChannels.toTypedArray(),
     guideFilter,
     lastChannel,
+    skips.intros.name,
+    skips.credits.name,
 )
 
 internal fun ServerCapabilities.toWeb() = WebCapabilities(answered, library)

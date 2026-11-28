@@ -4,12 +4,18 @@ import dev.jamesrich.sofaking.data.LibrarySort
 import dev.jamesrich.sofaking.data.MediaItem
 import dev.jamesrich.sofaking.data.MediaItemDetail
 import dev.jamesrich.sofaking.data.MediaShelf
+import dev.jamesrich.sofaking.data.SkipMode
+import dev.jamesrich.sofaking.data.Skips
 import dev.jamesrich.sofaking.data.TrackChoice
+import dev.jamesrich.sofaking.data.VodMarker
+import dev.jamesrich.sofaking.data.VodMarkerKind
+import dev.jamesrich.sofaking.data.creditsRunToEnd
 import dev.jamesrich.sofaking.data.defaultAudio
 import dev.jamesrich.sofaking.data.initialAudio
 import dev.jamesrich.sofaking.data.initialSubtitle
 import dev.jamesrich.sofaking.data.isPictureSubtitle
 import dev.jamesrich.sofaking.data.resumes
+import dev.jamesrich.sofaking.data.segmentToSkip
 import dev.jamesrich.sofaking.data.spotlightItem
 import dev.jamesrich.sofaking.data.spotlightTagline
 import dev.jamesrich.sofaking.data.trackChoice
@@ -175,6 +181,21 @@ class WebItemPlayback internal constructor(private val parts: WebParts) {
         detail.item.showId?.let { viewModel.setTrackChoice(it, trackChoice(detail, audioIndex, subtitleIndex)) }
     }
 
+    /**
+     * The intro or credits [positionMs] is in on [itemId], as this browser's skip settings meet it; [durationMs] is 0
+     * while the length is unknown. Null outside them, with that kind off, or before [tracks] has read the item.
+     */
+    fun skipAt(itemId: String, positionMs: Double, durationMs: Double): WebSkip? {
+        val detail = read?.takeIf { it.item.id == itemId } ?: return null
+        return skipToWeb(detail, positionMs.toLong(), durationMs.toLong(), viewModel.settings.value?.skips ?: Skips())
+    }
+
+    /** What plays after [itemId]: the next episode, or the next season's first; null after a movie or a show's last. */
+    fun upNext(itemId: String): Promise<WebItem?> = parts.scope.promise {
+        val item = read?.item?.takeIf { it.id == itemId } ?: return@promise null
+        library.upNext(item)?.let { parts.toWeb(it) }
+    }
+
     /** [itemId]'s text subtitle track [index] as cues, or null when the server cannot give it. */
     fun subtitles(itemId: String, index: Int): Promise<Array<WebCue>?> = parts.scope.promise {
         library.subtitles(itemId, index)?.cues
@@ -194,6 +215,22 @@ class WebItemPlayback internal constructor(private val parts: WebParts) {
     /** Playback of [itemId] stopped at [positionMs]; saved now, and the library's pages reload. */
     fun stopped(itemId: String, positionMs: Double, durationMs: Double) =
         library.stopped(itemId, positionMs.toLong(), durationMs.toLong().takeIf { it > 0 })
+}
+
+/** The intro or credits of [detail] that [positionMs] is in, as [skips] meets it; [durationMs] 0 while unknown. */
+internal fun skipToWeb(detail: MediaItemDetail, positionMs: Long, durationMs: Long, skips: Skips): WebSkip? {
+    val markers = listOfNotNull(
+        detail.intro?.let { VodMarker(it.startMs, it.endMs, VodMarkerKind.INTRO) },
+        detail.credits?.let { VodMarker(it.startMs, it.endMs, VodMarkerKind.CREDITS) },
+    )
+    val segment = segmentToSkip(markers, positionMs, skips) ?: return null
+    val credits = segment.marker.kind == VodMarkerKind.CREDITS
+    return WebSkip(
+        kind = if (credits) "credits" else "intro",
+        endMs = segment.marker.endMs.toDouble(),
+        auto = segment.mode == SkipMode.AUTO,
+        runsToEnd = credits && creditsRunToEnd(segment.marker.endMs, durationMs.takeIf { it > 0 }),
+    )
 }
 
 /**

@@ -374,3 +374,20 @@ body.playing .page { padding: 0; }
     .channel { grid-template-columns: 40px 1fr; }
     .channel .number { display: none; }
 }
+
+.skip-button { position: absolute; right: 24px; bottom: 72px; z-index: 1; background: #000c; font-weight: 600; }
+.up-next {
+    position: absolute;
+    right: 24px;
+    bottom: 72px;
+    z-index: 1;
+    width: min(420px, calc(100% - 48px));
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: #000d;
+}
+.up-next p { margin: 0 0 4px; }
+.up-next-kicker { color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; font-size: 13px; }
+.up-next-title { font-size: 22px; font-weight: 700; }
+.up-next-line, .up-next-left { color: var(--dim); }
+.up-next .actions { margin: 12px 0 0; }

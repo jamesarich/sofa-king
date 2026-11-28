@@ -31,6 +31,7 @@ import sys
 import tempfile
 import time
 from datetime import datetime, timedelta, timezone
+from urllib.error import URLError
 import xml.etree.ElementTree as ElementTree
 
 from fixture_server import TOKEN, request, serve, wait_for
@@ -70,7 +71,17 @@ class App:
 
 
 def wait_for_session(base, seconds=60):
-    wait_for('a playback session', lambda: [s for s in request(base, '/api/v1/admin/sessions') if not s['external']], seconds)
+    try:
+        wait_for('a playback session', lambda: [s for s in request(base, '/api/v1/admin/sessions') if not s['external']], seconds)
+    except SystemExit:
+        # What holds the server's slots, for a refusal at the playback limit; the server log has the refusal's own line.
+        keys = ('channelId', 'intent', 'external', 'busy', 'startedAt', 'expiresAt')
+        try:
+            sessions = [{key: s.get(key) for key in keys} for s in request(base, '/api/v1/admin/sessions', timeout=30)]
+        except (URLError, TimeoutError, ConnectionError) as error:
+            sessions = f'unreadable: {error}'
+        print(f'sessions open: {sessions}', file=sys.stderr)
+        raise
 
 
 # Web

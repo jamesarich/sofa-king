@@ -45,6 +45,11 @@ function page(ctx: Context, detail: WebItemDetail, listed: boolean | null | unde
     const again = resumes
         ? h('a', { class: 'button', text: 'From the start', attrs: { href: href({ page: 'play', id: target.id, fromStart: true }), 'data-key': 'start' } })
         : null;
+    // A movie's or show's first trailer plays from the start, as its card under Extras does.
+    const trailer = item.kind === 'movie' || item.kind === 'show' ? detail.extras.find((one) => one.extra === 'trailer') : undefined;
+    const trailerLink = trailer
+        ? h('a', { class: 'button', text: 'Trailer', attrs: { href: href({ page: 'play', id: trailer.id, fromStart: true }), 'data-key': 'trailer' } })
+        : null;
     // An album's songs in a random order, through the player's queue.
     const shuffle =
         item.kind === 'album' && target
@@ -88,7 +93,7 @@ function page(ctx: Context, detail: WebItemDetail, listed: boolean | null | unde
                 h('h1', { text: item.showTitle ? `${item.showTitle}: ${item.title}` : item.title }),
                 h('p', { class: 'facts', text: facts }),
                 detail.tagline ? h('p', { class: 'tagline', text: detail.tagline }) : null,
-                h('div', { class: 'actions' }, play, again, shuffle, watched, watchlist),
+                h('div', { class: 'actions' }, play, again, trailerLink, shuffle, watched, watchlist),
                 item.overview ? h('p', { class: 'overview', text: item.overview }) : null,
                 detail.genres.length ? h('p', { class: 'facts', text: detail.genres.join(', ') }) : null,
                 detail.directors.length ? h('p', { class: 'facts', text: `Directed by ${detail.directors.join(', ')}` }) : null,

@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import dev.jamesrich.sofaking.data.MediaItem
 import dev.jamesrich.sofaking.resources.Res
 import dev.jamesrich.sofaking.resources.library_add_to_watchlist
+import dev.jamesrich.sofaking.resources.library_extra_trailer
 import dev.jamesrich.sofaking.resources.library_mark_unwatched
 import dev.jamesrich.sofaking.resources.library_mark_watched
 import dev.jamesrich.sofaking.resources.library_play_from_start
@@ -64,6 +65,17 @@ internal fun WatchlistAction(item: MediaItem, listed: Boolean, actions: ItemDeta
             label = label,
             modifier = Modifier.announcesChanges(),
         )
+    }
+}
+
+/** Play a movie's or show's trailer from the start: a text button on a TV, an icon button elsewhere. */
+@Composable
+internal fun TrailerAction(onClick: () -> Unit) {
+    val label = stringResource(Res.string.library_extra_trailer)
+    if (LocalLayoutProfile.current.tv) {
+        SofaButton(onClick = onClick) { Text(label) }
+    } else {
+        SofaIconAction(onClick = onClick, icon = SofaIcons.Movie, label = label)
     }
 }
 

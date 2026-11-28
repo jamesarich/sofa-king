@@ -143,10 +143,16 @@ internal fun VodEndingEffects(
 
 /**
  * The Up next card counts down once a second and then plays what it names ([onPlayNext]), or, asking "Still
- * watching?", leaves ([onExit]).
+ * watching?", leaves ([onExit]). Without [autoplayNext] it does not count and waits for Play now or Back.
  */
 @Composable
-internal fun UpNextCountdown(parts: VodParts, autoplays: AutoplayRun, onPlayNext: () -> Unit, onExit: () -> Unit) {
+internal fun UpNextCountdown(
+    parts: VodParts,
+    autoplays: AutoplayRun,
+    autoplayNext: Boolean,
+    onPlayNext: () -> Unit,
+    onExit: () -> Unit,
+) {
     val state = parts.state
     val ending = parts.ending
     val currentOnPlayNext by rememberUpdatedState(onPlayNext)
@@ -154,6 +160,8 @@ internal fun UpNextCountdown(parts: VodParts, autoplays: AutoplayRun, onPlayNext
     val lifecycle = appLifecycleOwner.lifecycle
     LaunchedEffect(state.next) {
         if (state.next == null) return@LaunchedEffect
+        ending.counting = autoplayNext || ending.stillWatching
+        if (!ending.counting) return@LaunchedEffect
         for (left in (if (ending.stillWatching) STILL_WATCHING_SECONDS else UP_NEXT_SECONDS) downTo 1) {
             ending.secondsLeft = left
             delay(1.seconds)

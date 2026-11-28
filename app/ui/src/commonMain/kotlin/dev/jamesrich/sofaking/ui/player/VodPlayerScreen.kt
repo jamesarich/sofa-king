@@ -105,6 +105,8 @@ fun VodPlayerScreen(
     /** What plays after this item, asked for when it ends; null ends as [onEnd] says. */
     upNext: suspend () -> VodUpNext? = { null },
     onPlayNext: () -> Unit = {},
+    /** Up next counts down and plays [upNext] by itself; false waits for Play now. */
+    autoplayNext: Boolean = true,
     /** The audio and subtitle tracks to pick from; none hides the picker. */
     tracks: VodTracks = VodTracks(),
     /**
@@ -129,7 +131,7 @@ fun VodPlayerScreen(
     SideEffect { state.steps = seekSteps }
     VodSessionEffects(parts.vod, title, open, stream)
     VodEndingEffects(parts, sleep, autoplays, upNext, onStop, onEnd, onExit)
-    UpNextCountdown(parts, autoplays, onPlayNext, onExit)
+    UpNextCountdown(parts, autoplays, autoplayNext, onPlayNext, onExit)
     VodClock(parts, title, sleep, skips, onPosition, onExit)
     LaunchedEffect(parts.picks.subtitle) { parts.picks.loadSubtitles(tracks) }
     VodToastTimers(parts.toasts)
@@ -397,6 +399,7 @@ private fun BoxScope.VodCards(
             onPlay = onPlayNext,
             onCancel = onExit,
             stillWatching = parts.ending.stillWatching,
+            counting = parts.ending.counting,
         )
     }
     TransportDisc(state.transport, state.transportPulse)

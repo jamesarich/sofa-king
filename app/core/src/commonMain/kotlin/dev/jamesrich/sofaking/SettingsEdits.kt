@@ -104,6 +104,8 @@ interface DisplayEdits {
 
     fun setHideSpoilers(enabled: Boolean)
 
+    fun setAutoplayNext(enabled: Boolean)
+
     fun setVisualizerPreset(name: String)
 }
 
@@ -192,6 +194,8 @@ internal class StoreDisplayEdits(private val store: DisplaySettings, private val
     override fun setAppearance(appearance: Appearance) = scope.save { store.setAppearance(appearance) }
 
     override fun setHideSpoilers(enabled: Boolean) = scope.save { store.setHideSpoilers(enabled) }
+
+    override fun setAutoplayNext(enabled: Boolean) = scope.save { store.setAutoplayNext(enabled) }
 
     override fun setVisualizerPreset(name: String) = scope.save { store.setVisualizerPreset(name) }
 }

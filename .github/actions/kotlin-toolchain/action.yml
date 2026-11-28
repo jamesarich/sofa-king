@@ -20,6 +20,10 @@ runs:
           ~/Library/Caches/JetBrains/Kotlin
         key: kotlin-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ inputs.scope }}-${{ hashFiles('kotlin', 'project.yaml', '**/module.yaml', 'build-plugins/**/plugin.yaml', 'gradle/libs.versions.toml') }}
         restore-keys: kotlin-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ inputs.scope }}-
-    # The wrapper prints a banner about usage statistics on a fresh machine.
+    # The wrapper prints a banner about usage statistics on a fresh machine. Maven Central turns runners away with 429s
+    # when several jobs resolve at once, and what the cache above lacks (the executable JAR's spring-boot-loader, when
+    # the job that saved it never packaged) comes from there, so the toolchain resolves Central through Google's mirror.
     - shell: bash
-      run: echo "KOTLIN_CLI_NO_WELCOME_BANNER=1" >> "$GITHUB_ENV"
+      run: |
+        echo "KOTLIN_CLI_NO_WELCOME_BANNER=1" >> "$GITHUB_ENV"
+        echo "KOTLIN_DEFAULT_MAVEN_CENTRAL_URL=https://maven-central.storage-download.googleapis.com/maven2" >> "$GITHUB_ENV"

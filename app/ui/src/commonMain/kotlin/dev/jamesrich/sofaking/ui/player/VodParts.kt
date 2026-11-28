@@ -19,10 +19,13 @@ import dev.jamesrich.sofaking.data.breakEndAt
 import dev.jamesrich.sofaking.data.creditsAt
 import dev.jamesrich.sofaking.data.introAt
 
-/** How the item ends: the Up next card's count, whether it asks "Still watching?", and what plays next. */
+/** How the item ends: the Up next card's count, whether it counts or asks "Still watching?", and what plays next. */
 @Stable
 internal class VodEnding {
     var secondsLeft by mutableIntStateOf(UP_NEXT_SECONDS)
+
+    /** The Up next card counts down; with Autoplay next episode off it waits for Play now instead. */
+    var counting by mutableStateOf(true)
 
     /** The Up next card asks "Still watching?" and stops when it runs out, rather than playing what it names. */
     var stillWatching by mutableStateOf(false)

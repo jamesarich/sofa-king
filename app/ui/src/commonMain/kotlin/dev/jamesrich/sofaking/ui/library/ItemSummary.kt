@@ -43,6 +43,7 @@ import dev.jamesrich.sofaking.data.WATCHLIST_KINDS
 import dev.jamesrich.sofaking.data.fileFacts
 import dev.jamesrich.sofaking.data.hidesSpoilers
 import dev.jamesrich.sofaking.data.primaryAction
+import dev.jamesrich.sofaking.data.trailerOf
 import dev.jamesrich.sofaking.resources.Res
 import dev.jamesrich.sofaking.resources.library_directors
 import dev.jamesrich.sofaking.resources.library_episodes
@@ -173,6 +174,7 @@ private fun Buttons(detail: MediaItemDetail, actions: ItemDetailsActions, primar
                 PlayFromStartAction { actions.onPlay(action.item, true) }
             }
         }
+        trailerOf(detail, kids = false)?.let { trailer -> TrailerAction { actions.onPlay(trailer, true) } }
         MusicButtons(item, actions, afterPlay = action != null)
         if (!item.kind.music) {
             val focus = if (action == null) Modifier.focusRequester(primaryFocus) else Modifier

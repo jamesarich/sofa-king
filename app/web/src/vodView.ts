@@ -1,9 +1,11 @@
-import type { WebCue, WebItem, WebStream, WebTracks } from '@sofaking/core';
+import type { WebCue, WebItem, WebQueue, WebStream, WebTracks } from '@sofaking/core';
 import Hls from 'hls.js';
 import { button, h } from './dom';
 import { setKeyHandler } from './focus';
 import { sendRelease, toggleFullScreen } from './liveView';
+import { position } from './format';
 import { startPlaying } from './media';
+import { queueStep, repeatLabel } from './queue';
 import { nextSpeed, speedLabel } from './speed';
 import { SkipTracker, UP_NEXT_SECONDS, upNextLine, type SkipAction } from './skips';
 import { StatusLine } from './status';
@@ -24,7 +26,8 @@ const NO_SUBTITLES = 'These subtitles did not load.';
  * subtitle the server has to draw in, plays the item again from where it is, and a text subtitle is drawn by the
  * `<video>` from the cues core reads. An intro or the credits offer to be skipped, or skip themselves after a countdown,
  * as Settings says; an episode with another after it offers Next episode, and its end counts down to it on Up next.
- * Speed steps through 1×, 1.25×, 1.5× and 2×.
+ * Speed steps through 1×, 1.25×, 1.5× and 2×. A song plays on through its album's queue, listed beside the picture,
+ * with Previous, Next, Shuffle and Repeat.
  */
 export function vodView(ctx: Context, itemId: string, fromStart: boolean): View {
     const video = h('video', { attrs: { playsinline: true, controls: true, autoplay: true, 'aria-label': 'Picture' } });
@@ -40,6 +43,15 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
     const speedButton = button(speedLabel(1), () => setSpeed(nextSpeed(video.playbackRate)));
     const nextButton = button('Next episode', () => playNext());
     nextButton.hidden = true;
+    // A song's queue: its list, and the buttons that move through it.
+    const queueList = h('ol', { class: 'queue-list', attrs: { 'aria-label': 'Queue' } });
+    const previousSong = button('Previous', () => stepQueue(ctx.core.music.previous()));
+    const nextSong = button('Next', () => stepQueue(ctx.core.music.next(false)));
+    const shuffleButton = button('Shuffle', () => drawQueue(ctx.core.music.shuffle(!(queue?.shuffled ?? false))));
+    const repeatButton = button(repeatLabel('OFF'), () => drawQueue(ctx.core.music.nextRepeat()));
+    const queueControls = [previousSong, nextSong, shuffleButton, repeatButton];
+    queueList.hidden = true;
+    for (const control of queueControls) control.hidden = true;
     const upNextTitle = h('p', { class: 'up-next-title' });
     const upNextLineEl = h('p', { class: 'up-next-line' });
     const upNextLeft = h('p', { class: 'up-next-left' });
@@ -62,6 +74,7 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
         panel,
         skipButton,
         upNextCard,
+        queueList,
         h(
             'div',
             { class: 'controls' },
@@ -69,6 +82,7 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
             button('Back 10 s', () => seekBy(-SEEK_STEP_S)),
             button('Forward 10 s', () => seekBy(SEEK_STEP_S)),
             tracksButton,
+            ...queueControls,
             speedButton,
             nextButton,
             button('Full screen', () => toggleFullScreen(el)),
@@ -99,6 +113,8 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
     let next: WebItem | null = null;
     const skipper = new SkipTracker(ctx.core.decisions.autoSkipMs);
     let upNextTimer: ReturnType<typeof setInterval> | undefined;
+    /** The songs playing one after another when this is a song, else null. */
+    let queue: WebQueue | null = ctx.core.music.playing(itemId) ?? null;
     const text = video.addTextTrack('subtitles', 'Subtitles');
 
     /** Where the item is now, in milliseconds. */
@@ -194,6 +210,54 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
         drawPanel();
         void readCues();
         void readNext();
+        void readQueue();
+    }
+
+    /** A song plays on through its album: the queue it is in, or one started from it. */
+    async function readQueue(): Promise<void> {
+        if (queue === null) queue = (await ctx.core.music.start(itemId, false).catch(() => null)) ?? null;
+        if (!disposed) drawQueue(queue);
+    }
+
+    function drawQueue(next: WebQueue | null | undefined): void {
+        if (!next) return;
+        queue = next;
+        queueList.hidden = false;
+        for (const control of queueControls) control.hidden = false;
+        shuffleButton.setAttribute('aria-pressed', next.shuffled ? 'true' : 'false');
+        repeatButton.textContent = repeatLabel(next.repeat);
+        nextSong.disabled = !next.hasNext;
+        const playing = next.songs[next.position];
+        if (playing?.poster) video.poster = playing.poster;
+        queueList.replaceChildren(
+            ...Array.from(next.songs, (song, index) =>
+                h(
+                    'li',
+                    {},
+                    h('button', {
+                        class: index === next.position ? 'track on' : 'track',
+                        text: song.durationMs ? `${song.title} · ${position(song.durationMs / 1000)}` : song.title,
+                        attrs: { type: 'button', 'aria-current': index === next.position ? 'true' : 'false' },
+                        on: { click: () => stepQueue(ctx.core.music.at(index)) },
+                    }),
+                ),
+            ),
+        );
+    }
+
+    /** Goes where a step through the queue lands: another song, this one from its start, or back when it played out. */
+    function stepQueue(moved: WebQueue | null | undefined): void {
+        const step = queueStep(moved, itemId);
+        if (step === 'leave') {
+            ctx.core.music.clear();
+            ctx.back();
+        } else if (step === 'again') {
+            drawQueue(moved);
+            void seekTo(0);
+            startPlaying(video, () => status.set(PRESS_TO_PLAY));
+        } else {
+            ctx.replace({ page: 'play', id: step, fromStart: true });
+        }
     }
 
     async function readNext(): Promise<void> {
@@ -368,7 +432,8 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
     // The browser's own controls can change the speed too; the button follows them.
     video.addEventListener('ratechange', () => (speedButton.textContent = speedLabel(video.playbackRate)));
     video.addEventListener('ended', () => {
-        if (next) showUpNext(next);
+        if (queue) stepQueue(ctx.core.music.next(true));
+        else if (next) showUpNext(next);
         else ctx.back();
     });
     video.addEventListener('error', () => {

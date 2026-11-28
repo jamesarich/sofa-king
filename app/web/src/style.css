@@ -391,3 +391,20 @@ body.playing .page { padding: 0; }
 .up-next-title { font-size: 22px; font-weight: 700; }
 .up-next-line, .up-next-left { color: var(--dim); }
 .up-next .actions { margin: 12px 0 0; }
+
+.queue-list {
+    position: absolute;
+    top: 64px;
+    left: 16px;
+    display: grid;
+    gap: 4px;
+    width: min(360px, calc(100% - 32px));
+    max-height: calc(100% - 160px);
+    overflow-y: auto;
+    margin: 0;
+    padding: 12px;
+    border-radius: 12px;
+    background: #000c;
+    list-style: none;
+}
+.queue-list .track { width: 100%; }

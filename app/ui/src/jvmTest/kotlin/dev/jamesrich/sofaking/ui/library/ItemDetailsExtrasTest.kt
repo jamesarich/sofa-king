@@ -8,7 +8,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
@@ -71,6 +73,45 @@ class ItemDetailsExtrasTest {
             assertEquals(listOf("x2"), played)
             assertEquals(listOf("m2"), opened)
         }
+
+    @Test
+    fun `a movie with a trailer has a Trailer button beside Play, which plays it from the start`() =
+        runSkikoComposeUiTest(Size(1920f, 3000f), Density(1f)) {
+            val played = mutableListOf<Pair<String, Boolean>>()
+            setContent {
+                SofaKingTheme {
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        ItemDetailsScreen(
+                            ItemDetailState.Ready(detail),
+                            season = null,
+                            selectedSeasonId = null,
+                            actions = ItemDetailsActions({ item, fromStart ->
+                                played += item.id to fromStart
+                            }, { _, _ -> }, {}, {}),
+                        )
+                    }
+                }
+            }
+            onNode(hasClickAction() and (hasText("Trailer") or hasContentDescription("Trailer"))).performClick()
+            assertEquals(listOf("x1" to true), played)
+        }
+
+    @Test
+    fun `a movie without a trailer has no Trailer button`() = runSkikoComposeUiTest(Size(1920f, 3000f), Density(1f)) {
+        setContent {
+            SofaKingTheme {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    ItemDetailsScreen(
+                        ItemDetailState.Ready(detail.copy(extras = detail.extras.drop(1))),
+                        season = null,
+                        selectedSeasonId = null,
+                        actions = ItemDetailsActions({ _, _ -> }, { _, _ -> }, {}, {}),
+                    )
+                }
+            }
+        }
+        onAllNodes(hasClickAction() and (hasText("Trailer") or hasContentDescription("Trailer"))).assertCountEquals(0)
+    }
 
     @Test
     fun `back from a title like it lands on its card`() = runSkikoComposeUiTest(Size(1920f, 3000f), Density(1f)) {

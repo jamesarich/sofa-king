@@ -224,7 +224,7 @@ struct ItemDetailView: View {
         }
     }
 
-    /// Play from beginning, Mark watched and the watchlist button, those the item offers.
+    /// Play from beginning, Trailer, Mark watched and the watchlist button, those the item offers.
     @ViewBuilder
     private func secondaryButtons(_ detail: MediaItemDetail) -> some View {
         let item = detail.item
@@ -232,6 +232,9 @@ struct ItemDetailView: View {
             Button("Play from beginning", systemImage: "arrow.counterclockwise") {
                 model.vod = VodRequest(item: action.item, fromStart: true)
             }
+        }
+        if let trailer = TrailerDwellKt.trailerOf(detail: detail, kids: false) {
+            Button("Trailer", systemImage: "film") { model.vod = VodRequest(item: trailer, fromStart: true) }
         }
         let watched = item.progress?.watched == true || (!item.kind.playable && item.children > 0 && item.unwatched == 0)
         Button(watched ? "Mark unwatched" : "Mark watched", systemImage: watched ? "eye.slash" : "checkmark") {

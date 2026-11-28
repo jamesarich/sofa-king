@@ -79,19 +79,40 @@ jobs:
       # The system image install fails with "No space left on device" now and then; this says how close it was.
       - name: Show the disk left for the emulator
         run: df -h / /mnt 2>/dev/null || df -h /
+      # The emulator drops off adb for a moment just after it boots, and the action's first command after the boot fails
+      # the step when it lands in that gap. The script marks that it started, so only a launch that never reached it is
+      # tried once more (see "Check the emulator's launch"); a failed flow or monkey run is not.
       - name: Run the flows and press random remote keys in the emulator
+        id: emulator
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        env:
+        env: &emulator-env
           SOFAKING_MONKEY_KEYS: ${{ inputs.keys || '1500' }}
           SOFAKING_MONKEY_SEED: ${{ inputs.seed }}
-        with:
+        with: &emulator
           api-level: 36
           target: android-tv
           arch: x86_64
           profile: tv_1080p
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: python3 app/scripts/tv-monkey.py --apk app/androidApp/build/outputs/apk/debug/androidApp-debug.apk --flows app/maestro --out app/build/tv-monkey
+          script: touch "$RUNNER_TEMP/emulator-started" && python3 app/scripts/tv-monkey.py --apk app/androidApp/build/outputs/apk/debug/androidApp-debug.apk --flows app/maestro --out app/build/tv-monkey
+      - name: Check the emulator's launch
+        id: launch
+        if: steps.emulator.outcome == 'failure'
+        run: |
+          if [ -f "$RUNNER_TEMP/emulator-started" ]; then
+            echo "::error::The emulator booted and the script failed; the step above has its log."
+            exit 1
+          fi
+          echo "The emulator never reached the script; launching it again once its first instance has quit."
+          timeout 60 sh -c 'while pgrep -f qemu-system >/dev/null; do sleep 1; done' || pkill -9 -f qemu-system || true
+          echo "again=true" >> "$GITHUB_OUTPUT"
+      - name: Run the flows and press random remote keys in the emulator, launched again
+        if: steps.launch.outputs.again == 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env: *emulator-env
+        with: *emulator
       - name: Upload the logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

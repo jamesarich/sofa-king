@@ -1,6 +1,7 @@
 package dev.jamesrich.sofaking.ui.player
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -50,10 +51,15 @@ internal class LiveTuner(
 
     private var job: Job? = null
 
+    /** True once [cancel] stopped a tune before it reached the player, until the next [load]. */
+    var interrupted = false
+        private set
+
     /** Plays [channel], published to the media session as [nowPlaying]. */
     fun load(channel: Channel, nowPlaying: NowPlaying) {
         mediaSession?.publish(nowPlaying)
         job?.cancel()
+        interrupted = false
         val captionSync = player.captionSync
         // Handed over from the guide preview mid-stream: keep it, and let the caption lead grow back from zero.
         // The same session is promoted to watch, so the stream continues and its lease grows to 90 s.
@@ -71,6 +77,17 @@ internal class LiveTuner(
         // Playback can't start until the full advance is buffered, so a fresh tune starts at the full lead.
         captionSync.effectiveUs = captionSync.advanceUs
         job = scope.launch { tune(channel, nowPlaying) }
+    }
+
+    /**
+     * Stops the tune under way, for a page that another is taking the place of: that page may release the stream
+     * before this one closes, and a tune finishing after the release would hold a session nobody lets go. A session
+     * the tune already opened is released with it.
+     */
+    fun cancel() {
+        if (job?.isActive == true) interrupted = true
+        job?.cancel()
+        job = null
     }
 
     private suspend fun promote(channel: Channel) {
@@ -151,7 +168,8 @@ internal fun LiveSessionEffects(player: LivePlayer, state: PlayerState, tuner: L
  * Tunes the channel on screen once a zap has settled, while the app is in front, and moves the media session's
  * program title on with the minute clock when the show changes; the stream is not touched. The lineup refreshes
  * every few hours and may reorder or grow, and the [ring] widens from the guide's filter to the whole lineup; the
- * tuned channel keeps its stream and its row follows it.
+ * tuned channel keeps its stream and its row follows it. Once the page is no longer [shown] nothing tunes, and a
+ * tune under way is dropped.
  */
 @Composable
 internal fun TuneEffects(
@@ -161,22 +179,29 @@ internal fun TuneEffects(
     lineup: Lineup,
     now: Instant,
     onChannelChange: (Channel) -> Unit,
+    shown: Boolean = true,
 ) {
     val currentOnChannelChange by rememberUpdatedState(onChannelChange)
     val lifecycle = appLifecycleOwner.lifecycle
+    // At once, in the frame the page is covered, before the page coming in can release the stream.
+    DisposableEffect(shown) {
+        if (!shown) tuner.cancel()
+        onDispose {}
+    }
     LaunchedEffect(ring) { state.followRing(ring) }
     val currentChannel = state.currentChannel
-    LaunchedEffect(state.index, currentChannel?.guideId, lifecycle, state.recovering) {
-        // While a dead id is being followed, nothing tunes until the row for its replacement is known.
-        if (state.recovering != null) return@LaunchedEffect
+    LaunchedEffect(state.index, currentChannel?.guideId, lifecycle, state.recovering, shown) {
+        // While a dead id is being followed, nothing tunes until the row for its replacement is known; nor while
+        // another page is taking this one's place.
+        if (state.recovering != null || !shown) return@LaunchedEffect
         val channel = currentChannel ?: return@LaunchedEffect
         // Channels passed under quick presses are never tuned; the info bar follows each press at once.
         delay(zapSettleMs(state.tuned, channel))
         lifecycle.withStateAtLeast(Lifecycle.State.STARTED) {
             val before = state.tuned
             state.tuned = channel
-            // A refresh that keeps the channel preserves its stream and session.
-            if (before?.guideId != channel.guideId) {
+            // A refresh that keeps the channel preserves its stream and session; a tune cut short is tuned again.
+            if (before?.guideId != channel.guideId || tuner.interrupted) {
                 tuner.load(channel, nowPlayingFor(lineup, channel, now))
                 currentOnChannelChange(channel)
             }

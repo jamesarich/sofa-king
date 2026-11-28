@@ -117,6 +117,11 @@ fun PlayerScreen(
     sleep: SleepTimer = remember { SleepTimer() },
     /** Opens multiview on the channel; null where there is none. */
     onMultiview: ((Channel) -> Unit)? = null,
+    /**
+     * False once another page is taking this one's place, for the frames before it closes: the page coming in may
+     * release the stream (multiview does), so nothing is tuned from then on.
+     */
+    shown: Boolean = true,
 ) {
     val state = rememberPlayerState(
         lineup.channels,
@@ -142,9 +147,9 @@ fun PlayerScreen(
     val captionLead = if (state.captionsOn && player.supportsCaptionLead) channelAdvance * 1_000L else 0L
     CaptionLeadEffect(player, captionLead, captions.smooth)
     LiveSessionEffects(player, state, parts.tuner, muted = breakScreen && breaks.mode.muted)
-    TuneEffects(state, parts.tuner, ring, lineup, now, onChannelChange)
+    TuneEffects(state, parts.tuner, ring, lineup, now, onChannelChange, shown)
     PlayerTimers(state, player)
-    ReconnectEffect(state, reloadLineup, onChannelMissing, load)
+    ReconnectEffect(state, reloadLineup, onChannelMissing, load, shown)
     KeyLegendEffect(state, LocalLastInput.current.kind == InputKind.POINTER, keyLegend.onShow)
     val controls = liveControls(
         parts,

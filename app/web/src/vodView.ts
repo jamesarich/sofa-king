@@ -4,6 +4,7 @@ import { button, h } from './dom';
 import { setKeyHandler } from './focus';
 import { sendRelease, toggleFullScreen } from './liveView';
 import { startPlaying } from './media';
+import { nextSpeed, speedLabel } from './speed';
 import { SkipTracker, UP_NEXT_SECONDS, upNextLine, type SkipAction } from './skips';
 import { StatusLine } from './status';
 import { audioRows, cueTimes, drawnIn, offersTracks, subtitleRows, toggledSubtitle, type TrackRow } from './tracks';
@@ -23,6 +24,7 @@ const NO_SUBTITLES = 'These subtitles did not load.';
  * subtitle the server has to draw in, plays the item again from where it is, and a text subtitle is drawn by the
  * `<video>` from the cues core reads. An intro or the credits offer to be skipped, or skip themselves after a countdown,
  * as Settings says; an episode with another after it offers Next episode, and its end counts down to it on Up next.
+ * Speed steps through 1×, 1.25×, 1.5× and 2×.
  */
 export function vodView(ctx: Context, itemId: string, fromStart: boolean): View {
     const video = h('video', { attrs: { playsinline: true, controls: true, autoplay: true, 'aria-label': 'Picture' } });
@@ -35,6 +37,7 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
     panel.hidden = true;
     const skipButton = button('Skip intro', () => doSkip(skipper.press(next !== null)), 'skip-button');
     skipButton.hidden = true;
+    const speedButton = button(speedLabel(1), () => setSpeed(nextSpeed(video.playbackRate)));
     const nextButton = button('Next episode', () => playNext());
     nextButton.hidden = true;
     const upNextTitle = h('p', { class: 'up-next-title' });
@@ -66,6 +69,7 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
             button('Back 10 s', () => seekBy(-SEEK_STEP_S)),
             button('Forward 10 s', () => seekBy(SEEK_STEP_S)),
             tracksButton,
+            speedButton,
             nextButton,
             button('Full screen', () => toggleFullScreen(el)),
         ),
@@ -326,6 +330,13 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
         else if (panel.contains(document.activeElement) || document.activeElement === document.body) tracksButton.focus();
     }
 
+    /** Plays at [speed], keeping the voices' pitch; a reopened or restarted stream keeps it, and each item starts at 1×. */
+    function setSpeed(speed: number): void {
+        video.defaultPlaybackRate = speed;
+        video.playbackRate = speed;
+        speedButton.textContent = speedLabel(speed);
+    }
+
     async function seekTo(ms: number): Promise<void> {
         const plan = ctx.core.decisions.vodSeek(ms, writtenMs(), durationMs() || null);
         if (!plan.restart) {
@@ -351,6 +362,8 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
         ctx.core.item.progress(itemId, itemMs(), durationMs());
     });
     video.addEventListener('timeupdate', drawSkip);
+    // The browser's own controls can change the speed too; the button follows them.
+    video.addEventListener('ratechange', () => (speedButton.textContent = speedLabel(video.playbackRate)));
     video.addEventListener('ended', () => {
         if (next) showUpNext(next);
         else ctx.back();

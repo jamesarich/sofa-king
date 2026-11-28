@@ -242,6 +242,7 @@ internal fun PlayerDestination(route: Route.Player, shell: AppShellState, vm: Li
             breaks = playerBreaks(prefs, vm),
             sleep = shell.sleep,
             onMultiview = { channel: Channel -> shell.push(Route.Multiview(listOf(channel.guideId))) },
+            shown = shell.nav.top == route,
         )
     }
 }

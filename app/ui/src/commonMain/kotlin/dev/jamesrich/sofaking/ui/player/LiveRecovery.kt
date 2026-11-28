@@ -34,16 +34,19 @@ internal fun ReconnectEffect(
     reloadLineup: suspend () -> Lineup?,
     onChannelMissing: (Channel) -> Unit,
     load: (Channel) -> Unit,
+    shown: Boolean = true,
 ) {
     val currentReloadLineup by rememberUpdatedState(reloadLineup)
     val currentOnChannelMissing by rememberUpdatedState(onChannelMissing)
     val currentLoad by rememberUpdatedState(load)
     val lifecycle = appLifecycleOwner.lifecycle
-    LaunchedEffect(state.failure) {
+    LaunchedEffect(state.failure, shown) {
         val current = state.failure ?: run {
             state.recovering = null
             return@LaunchedEffect
         }
+        // Another page is taking this one's place and may have released the stream already.
+        if (!shown) return@LaunchedEffect
         if (current.code == CHANNEL_NOT_FOUND) {
             followNewIds(state, current.attempt, lifecycle, { currentReloadLineup() }) { currentOnChannelMissing(it) }
             return@LaunchedEffect

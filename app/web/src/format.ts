@@ -37,3 +37,17 @@ const EXTRA_LABELS: Record<string, string> = {
 export function extraLabel(kind: string | null | undefined): string {
     return EXTRA_LABELS[kind ?? ''] ?? 'Extra';
 }
+
+/** What a page calls the items under it: a show's seasons, an artist's albums, an album's songs, else episodes. */
+export function childrenHeading(kind: string): string {
+    switch (kind) {
+        case 'show':
+            return 'Seasons';
+        case 'artist':
+            return 'Albums';
+        case 'album':
+            return 'Songs';
+        default:
+            return 'Episodes';
+    }
+}

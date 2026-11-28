@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { extraLabel, initials, length, position } from './format';
+import { childrenHeading, extraLabel, initials, length, position } from './format';
 
 test('a length reads in hours and minutes', () => {
     assert.equal(length(45 * 60_000), '45 min');
@@ -28,4 +28,8 @@ test('an extra is named by its kind, and one the page does not know is an Extra'
     assert.equal(extraLabel('behind_the_scenes'), 'Behind the scenes');
     assert.equal(extraLabel('other'), 'Extra');
     assert.equal(extraLabel(null), 'Extra');
+});
+
+test('a page names what is under it: seasons, albums, songs or episodes', () => {
+    assert.deepEqual(['show', 'artist', 'album', 'season'].map(childrenHeading), ['Seasons', 'Albums', 'Songs', 'Episodes']);
 });

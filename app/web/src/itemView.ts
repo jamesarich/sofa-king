@@ -1,7 +1,7 @@
 import type { WebCastPerson, WebItem, WebItemDetail, WebItemState } from '@sofaking/core';
 import { button, h, replaceChildren } from './dom';
 import { focusFirst, keepFocus } from './focus';
-import { extraLabel, initials, length, position } from './format';
+import { childrenHeading, extraLabel, initials, length, position } from './format';
 import { card } from './libraryView';
 import { href } from './router';
 import { Watches, type Context, type View } from './view';
@@ -31,7 +31,9 @@ export function itemView(ctx: Context, itemId: string): View {
 
 function page(ctx: Context, detail: WebItemDetail, listed: boolean | null | undefined): HTMLElement {
     const item = detail.item;
-    const target: WebItem | null = item.playable ? item : (detail.next ?? null);
+    // An album plays from its first song, on through the rest in the player's queue.
+    const firstSong = item.kind === 'album' ? detail.children.find((child) => child.playable) : undefined;
+    const target: WebItem | null = item.playable ? item : (detail.next ?? firstSong ?? null);
     const resumes = target !== null && target.positionMs > 0 && !target.watched;
     const play = target
         ? h('a', {
@@ -43,6 +45,16 @@ function page(ctx: Context, detail: WebItemDetail, listed: boolean | null | unde
     const again = resumes
         ? h('a', { class: 'button', text: 'From the start', attrs: { href: href({ page: 'play', id: target.id, fromStart: true }), 'data-key': 'start' } })
         : null;
+    // An album's songs in a random order, through the player's queue.
+    const shuffle =
+        item.kind === 'album' && target
+            ? button('Shuffle', () =>
+                  void ctx.core.music.start(item.id, true).then((queue) => {
+                      const first = queue?.songs[queue.position];
+                      if (first) ctx.go({ page: 'play', id: first.id, fromStart: true });
+                  }),
+              )
+            : null;
     const watched = button(item.watched ? 'Mark unwatched' : 'Mark watched', () => ctx.core.library.setWatched(item.id, !item.watched));
     watched.dataset.key = 'watched';
     // The household's watchlist, on a server that keeps one, for what can go on it.
@@ -76,7 +88,7 @@ function page(ctx: Context, detail: WebItemDetail, listed: boolean | null | unde
                 h('h1', { text: item.showTitle ? `${item.showTitle}: ${item.title}` : item.title }),
                 h('p', { class: 'facts', text: facts }),
                 detail.tagline ? h('p', { class: 'tagline', text: detail.tagline }) : null,
-                h('div', { class: 'actions' }, play, again, watched, watchlist),
+                h('div', { class: 'actions' }, play, again, shuffle, watched, watchlist),
                 item.overview ? h('p', { class: 'overview', text: item.overview }) : null,
                 detail.genres.length ? h('p', { class: 'facts', text: detail.genres.join(', ') }) : null,
                 detail.directors.length ? h('p', { class: 'facts', text: `Directed by ${detail.directors.join(', ')}` }) : null,
@@ -85,7 +97,7 @@ function page(ctx: Context, detail: WebItemDetail, listed: boolean | null | unde
         ),
         cast.length ? h('div', { class: 'shelf' }, h('h2', { text: 'Cast' }), h('div', { class: 'cards' }, ...cast.map(person))) : null,
         detail.children.length
-            ? h('div', { class: 'shelf' }, h('h2', { text: item.kind === 'show' ? 'Seasons' : 'Episodes' }), h('div', { class: 'cards' }, ...detail.children.map((child) => card(child, 'child'))))
+            ? h('div', { class: 'shelf' }, h('h2', { text: childrenHeading(item.kind) }), h('div', { class: 'cards' }, ...detail.children.map((child) => card(child, 'child'))))
             : null,
         detail.collectionItems.length
             ? h('div', { class: 'shelf' }, h('h2', { text: detail.collection ?? 'Collection' }), h('div', { class: 'cards' }, ...detail.collectionItems.map((other) => card(other, 'collection'))))
@@ -127,3 +139,4 @@ function person(one: WebCastPerson): HTMLElement {
         one.role ? h('span', { class: 'card-detail', text: one.role }) : null,
     );
 }
+

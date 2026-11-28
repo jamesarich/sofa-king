@@ -1,6 +1,8 @@
 package dev.jamesrich.sofaking
 
 import dev.jamesrich.sofaking.data.LiveBreaks
+import dev.jamesrich.sofaking.data.SkipKind
+import dev.jamesrich.sofaking.data.SkipMode
 import kotlinx.coroutines.promise
 import kotlin.js.Promise
 
@@ -15,6 +17,12 @@ class WebSettings internal constructor(parts: WebParts) {
     /** What the live player does in an ad break: `PLAY`, `SCREEN_MUTED` or `SCREEN`. */
     fun setLiveBreaks(mode: String) {
         LiveBreaks.entries.firstOrNull { it.name == mode }?.let(viewModel::setLiveBreaks)
+    }
+
+    /** How the player meets [kind] (`INTROS` or `CREDITS`): `AUTO`, `BUTTON` or `OFF`. */
+    fun setSkip(kind: String, mode: String) {
+        val skipKind = SkipKind.entries.firstOrNull { it.name == kind } ?: return
+        SkipMode.entries.firstOrNull { it.name == mode }?.let { viewModel.setSkip(skipKind, it) }
     }
 
     /** Saves the server address and its API token; a null [apiToken] keeps the one saved. */

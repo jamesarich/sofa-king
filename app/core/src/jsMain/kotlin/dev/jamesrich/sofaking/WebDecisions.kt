@@ -1,6 +1,7 @@
 package dev.jamesrich.sofaking
 
 import dev.jamesrich.sofaking.contract.Wire
+import dev.jamesrich.sofaking.data.AUTO_SKIP_MS
 import dev.jamesrich.sofaking.data.BreakMarks
 import dev.jamesrich.sofaking.data.SofaKingException
 import dev.jamesrich.sofaking.data.VodSeekPlan
@@ -47,6 +48,9 @@ class WebBreakMarks {
 /** The decisions every client shares, which the page asks for instead of keeping a copy of its own. */
 @JsExport
 class WebDecisions internal constructor(private val parts: WebParts) {
+    /** How long Skip intro and Skip credits count down before skipping themselves, with auto skip on. */
+    val autoSkipMs: Double = AUTO_SKIP_MS.toDouble()
+
     /** How long to wait before reconnect [attempt] (0-based) after a stream fails or ends, in milliseconds. */
     fun reconnectDelayMs(attempt: Int): Double = reconnectDelayMsOf(attempt).toDouble()
 

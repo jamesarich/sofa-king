@@ -1,9 +1,10 @@
-import type { WebCue, WebStream, WebTracks } from '@sofaking/core';
+import type { WebCue, WebItem, WebStream, WebTracks } from '@sofaking/core';
 import Hls from 'hls.js';
 import { button, h } from './dom';
 import { setKeyHandler } from './focus';
 import { sendRelease, toggleFullScreen } from './liveView';
 import { startPlaying } from './media';
+import { SkipTracker, UP_NEXT_SECONDS, upNextLine, type SkipAction } from './skips';
 import { StatusLine } from './status';
 import { audioRows, cueTimes, drawnIn, offersTracks, subtitleRows, toggledSubtitle, type TrackRow } from './tracks';
 import type { Context, View } from './view';
@@ -20,7 +21,8 @@ const NO_SUBTITLES = 'These subtitles did not load.';
  * the file as it is in the `<video>`. Progress goes to core, which saves it; a seek past what a conversion has written
  * restarts the conversion there. Audio and subtitles lists the file's tracks: another audio track, or a picture
  * subtitle the server has to draw in, plays the item again from where it is, and a text subtitle is drawn by the
- * `<video>` from the cues core reads.
+ * `<video>` from the cues core reads. An intro or the credits offer to be skipped, or skip themselves after a countdown,
+ * as Settings says; an episode with another after it offers Next episode, and its end counts down to it on Up next.
  */
 export function vodView(ctx: Context, itemId: string, fromStart: boolean): View {
     const video = h('video', { attrs: { playsinline: true, controls: true, autoplay: true, 'aria-label': 'Picture' } });
@@ -31,12 +33,32 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
     tracksButton.setAttribute('aria-expanded', 'false');
     const panel = h('div', { class: 'track-panel', attrs: { role: 'group', 'aria-label': 'Audio and subtitles' } });
     panel.hidden = true;
+    const skipButton = button('Skip intro', () => doSkip(skipper.press(next !== null)), 'skip-button');
+    skipButton.hidden = true;
+    const nextButton = button('Next episode', () => playNext());
+    nextButton.hidden = true;
+    const upNextTitle = h('p', { class: 'up-next-title' });
+    const upNextLineEl = h('p', { class: 'up-next-line' });
+    const upNextLeft = h('p', { class: 'up-next-left' });
+    const playNowButton = button('Play now', () => playNext(), 'button primary');
+    const upNextCard = h(
+        'div',
+        { class: 'up-next', attrs: { role: 'dialog', 'aria-label': 'Up next' } },
+        h('p', { class: 'up-next-kicker', text: 'Up next' }),
+        upNextTitle,
+        upNextLineEl,
+        upNextLeft,
+        h('div', { class: 'actions' }, playNowButton, button('Cancel', ctx.back)),
+    );
+    upNextCard.hidden = true;
     const el = h(
         'section',
         { class: 'player vod' },
         video,
         statusEl,
         panel,
+        skipButton,
+        upNextCard,
         h(
             'div',
             { class: 'controls' },
@@ -44,6 +66,7 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
             button('Back 10 s', () => seekBy(-SEEK_STEP_S)),
             button('Forward 10 s', () => seekBy(SEEK_STEP_S)),
             tracksButton,
+            nextButton,
             button('Full screen', () => toggleFullScreen(el)),
         ),
     );
@@ -68,6 +91,10 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
     let lastSubtitle: number | null = null;
     let cues: WebCue[] = [];
     let panelOpen = false;
+    /** The episode after this one, once core has found it; null for a movie or a show's last episode. */
+    let next: WebItem | null = null;
+    const skipper = new SkipTracker(ctx.core.decisions.autoSkipMs);
+    let upNextTimer: ReturnType<typeof setInterval> | undefined;
     const text = video.addTextTrack('subtitles', 'Subtitles');
 
     /** Where the item is now, in milliseconds. */
@@ -162,6 +189,48 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
         tracksButton.hidden = !offersTracks(read);
         drawPanel();
         void readCues();
+        void readNext();
+    }
+
+    async function readNext(): Promise<void> {
+        const found = (await ctx.core.item.upNext(itemId).catch(() => null)) ?? null;
+        if (disposed) return;
+        next = found;
+        nextButton.hidden = next === null;
+    }
+
+    function drawSkip(): void {
+        const view = skipper.update(ctx.core.item.skipAt(itemId, itemMs(), durationMs()) ?? null, performance.now(), !video.paused, next !== null);
+        skipButton.hidden = view.label === null || !upNextCard.hidden;
+        if (view.label !== null) skipButton.textContent = view.label;
+        if (view.due) doSkip(view.due);
+    }
+
+    function doSkip(action: SkipAction): void {
+        if (action === 'next') playNext();
+        else if (action) void seekTo(action.seekMs);
+    }
+
+    /** Opens the episode after this one in this player's place, so Back leaves to where the viewer came from. */
+    function playNext(): void {
+        if (next && !disposed) ctx.replace({ page: 'play', id: next.id, fromStart: false });
+    }
+
+    /** The Up next card, which counts down to the next episode; Cancel leaves the player. */
+    function showUpNext(upcoming: WebItem): void {
+        upNextTitle.textContent = upcoming.title;
+        upNextLineEl.textContent = upNextLine(upcoming);
+        upNextLineEl.hidden = upNextLineEl.textContent === '';
+        upNextCard.hidden = false;
+        skipButton.hidden = true;
+        playNowButton.focus();
+        let left = UP_NEXT_SECONDS;
+        const tick = () => {
+            upNextLeft.textContent = `Plays in ${left} s`;
+            if (left-- <= 0) playNext();
+        };
+        tick();
+        upNextTimer = setInterval(tick, 1000);
     }
 
     /** Puts the cues on the `<video>` in the stream's own time, and shows them while subtitles are on. */
@@ -281,7 +350,11 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
         lastSaved = now;
         ctx.core.item.progress(itemId, itemMs(), durationMs());
     });
-    video.addEventListener('ended', () => ctx.back());
+    video.addEventListener('timeupdate', drawSkip);
+    video.addEventListener('ended', () => {
+        if (next) showUpNext(next);
+        else ctx.back();
+    });
     video.addEventListener('error', () => {
         if (!disposed && !hls) reopen();
     });
@@ -289,7 +362,14 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
     void open();
     video.focus();
     setKeyHandler((event) => {
+        // Any key stops an automatic skip's countdown; the button stays for a press.
+        skipper.stop();
         if (event.target instanceof HTMLButtonElement && event.key === ' ') return false;
+        if (!upNextCard.hidden) {
+            if (event.key !== 'Escape' && event.key !== 'Backspace') return false;
+            ctx.back();
+            return true;
+        }
         if (panelOpen && (event.key === 'Escape' || event.key === 'Backspace')) {
             showPanel(false);
             return true;
@@ -327,6 +407,7 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
         dispose() {
             disposed = true;
             clearTimeout(reopenTimer);
+            clearInterval(upNextTimer);
             replaced.cancel();
             setKeyHandler(null);
             window.removeEventListener('pagehide', onPageHide);

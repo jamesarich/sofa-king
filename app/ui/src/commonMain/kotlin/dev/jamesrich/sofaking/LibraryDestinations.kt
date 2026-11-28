@@ -250,6 +250,7 @@ internal fun VodDestination(
                 upNext = { libraryVm.upNext(item)?.also { next = it }?.upNext() },
                 onPlayNext = { next?.let { shell.replaceTop(Route.Vod(it.id)) } },
                 skips = prefs.skips,
+                autoplayNext = prefs.autoplayNext,
                 seekSteps = prefs.seekSteps,
                 subtitleLook = prefs.subtitleLook,
                 tracks = tracks,

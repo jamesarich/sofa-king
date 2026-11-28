@@ -136,6 +136,11 @@ object TvCopy {
         "settings_hide_spoilers_help",
         "Hides the summaries of unwatched episodes and blurs their pictures.",
     )
+    val autoplayNext = twin("settings_autoplay_next", "Autoplay next episode")
+    val autoplayNextHelp = twin(
+        "settings_autoplay_next_help",
+        "When an episode ends, Up next counts down 10 seconds and plays the next one. Off, it waits for Play now.",
+    )
     val aboutSection = twin("settings_section_about", "About")
     val tmdbNotice = twin(
         "settings_tmdb_notice",

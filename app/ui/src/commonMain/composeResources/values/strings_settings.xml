@@ -79,6 +79,8 @@
     <string name="settings_skip_mode_auto">Automatically</string>
     <string name="settings_skip_mode_button">With a button</string>
     <string name="settings_skip_mode_off">Off</string>
+    <string name="settings_autoplay_next">Autoplay next episode</string>
+    <string name="settings_autoplay_next_help">When an episode ends, Up next counts down 10 seconds and plays the next one. Off, it waits for Play now.</string>
     <string name="settings_hide_spoilers">Hide spoilers</string>
     <string name="settings_hide_spoilers_help">Hides the summaries of unwatched episodes and blurs their pictures.</string>
     <string name="settings_subtitle_size">Subtitle size</string>

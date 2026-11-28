@@ -1,12 +1,13 @@
 import SwiftUI
 import SofaKingCore
 
-/// The Live tab on a phone or tablet, under All, Favorites and Recent, with a search field that filters the channels,
-/// Search (the page that finds channels, programs and library titles) and On later on a server that offers it: on an
-/// iPad in the regular width, the Apple TV's guide grid, where a tap on a program on now plays its channel and a later
-/// one opens its details; on a phone or a narrow window, the channels with what is on each now, where a tap plays the
-/// channel. Full screen either way; a long press opens the details or stars the channel. A cold start opens the last
-/// watched channel, and a `sofaking://live` link opens that one. The guide's preview is the Apple TV's.
+/// The Live tab on a phone or tablet, under All, Favorites and Recent, with a search field that filters the channels
+/// (on a phone only), Search (the page that finds channels, programs and library titles) and On later on a server that
+/// offers it: on an iPad in the regular width, the Apple TV's guide grid, where a tap on a program on now plays its
+/// channel and a later one opens its details; on a phone or a narrow window, the channels with what is on each now,
+/// where a tap plays the channel. Full screen either way; a long press opens the details or stars the channel. A cold
+/// start opens the last watched channel, and a `sofaking://live` link opens that one. The guide's preview is the Apple
+/// TV's.
 struct ChannelListView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -55,7 +56,7 @@ struct ChannelListView: View {
         Group {
             if showsGrid { grid } else { list }
         }
-        .searchable(text: $query, isPresented: $searching, prompt: "Channel name or number")
+        .channelFilterField(text: $query, isPresented: $searching, shown: UIDevice.current.userInterfaceIdiom != .pad)
         .navigationTitle(model.settings?.kidsMode == true ? "Sofa King Kids" : strings.appName)
         .toolbar {
             NavigationLink {
@@ -178,5 +179,19 @@ struct ChannelRow: View {
             if playing { Image(systemName: "speaker.wave.2.fill").foregroundStyle(Color.sofaAmber) }
         }
         .contentShape(.rect)
+    }
+}
+
+private extension View {
+    /// The search field that filters the channels by name or number, on a phone only. An iPad draws a `searchable`
+    /// field as a magnifier in the toolbar, beside the one that opens Search, which finds the channels by name and
+    /// number too, so a tablet keeps only Search.
+    @ViewBuilder
+    func channelFilterField(text: Binding<String>, isPresented: Binding<Bool>, shown: Bool) -> some View {
+        if shown {
+            searchable(text: text, isPresented: isPresented, prompt: "Channel name or number")
+        } else {
+            self
+        }
     }
 }

@@ -65,6 +65,8 @@ class WebSettingsState(
     /** `AUTO`, `BUTTON` or `OFF`: how the player meets an intro, and the end credits. */
     val skipIntros: String = "BUTTON",
     val skipCredits: String = "BUTTON",
+    /** Up next counts down and plays the next episode by itself; false waits for Play now. */
+    val autoplayNext: Boolean = true,
 )
 
 @JsExport
@@ -278,6 +280,7 @@ internal fun AppSettings.toWeb() = WebSettingsState(
     lastChannel,
     skips.intros.name,
     skips.credits.name,
+    autoplayNext,
 )
 
 internal fun ServerCapabilities.toWeb() = WebCapabilities(answered, library)

@@ -10,6 +10,7 @@ import dev.jamesrich.sofaking.data.SettingsKeys.ADS_DODGED_DAY
 import dev.jamesrich.sofaking.data.SettingsKeys.ADS_DODGED_MS
 import dev.jamesrich.sofaking.data.SettingsKeys.API_TOKEN
 import dev.jamesrich.sofaking.data.SettingsKeys.APPEARANCE
+import dev.jamesrich.sofaking.data.SettingsKeys.AUTOPLAY_NEXT
 import dev.jamesrich.sofaking.data.SettingsKeys.AUTO_OPEN_DELAY
 import dev.jamesrich.sofaking.data.SettingsKeys.AUTO_SKIP_INTROS
 import dev.jamesrich.sofaking.data.SettingsKeys.BUFFER
@@ -100,6 +101,7 @@ internal object SettingsKeys {
     val SEEK_BACK_SECONDS = intPreferencesKey("seek_back_seconds")
     val SEEK_FORWARD_SECONDS = intPreferencesKey("seek_forward_seconds")
     val HIDE_SPOILERS = booleanPreferencesKey("hide_spoilers")
+    val AUTOPLAY_NEXT = booleanPreferencesKey("autoplay_next")
     val SUBTITLE_SIZE = stringPreferencesKey("subtitle_size")
     val SUBTITLE_RAISE = stringPreferencesKey("subtitle_raise")
     val SUBTITLE_BOX = booleanPreferencesKey("subtitle_box")
@@ -156,6 +158,8 @@ internal fun readSettings(prefs: Preferences): AppSettings = AppSettings(
         prefs[SEEK_FORWARD_SECONDS] ?: SeekSteps.DEFAULT_FORWARD_SECONDS,
     ),
     hideSpoilers = prefs[HIDE_SPOILERS] ?: false,
+    // On until switched off, so a value missing reads as on.
+    autoplayNext = prefs[AUTOPLAY_NEXT] != false,
     subtitleLook = readSubtitleLook(prefs),
     liveBreaks = prefs[LIVE_BREAKS].toEnum(LiveBreaks.PLAY),
     adsDodged = AdsDodged(prefs[ADS_DODGED_DAY].orEmpty(), prefs[ADS_DODGED_MS] ?: 0L),

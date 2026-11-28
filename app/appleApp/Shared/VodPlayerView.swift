@@ -145,7 +145,7 @@ struct VodPlayerView: View {
                 .background(.thinMaterial, in: .rect(cornerRadius: 16))
             }
             if let next {
-                UpNextCard(next: next, stillWatching: stillWatching, onPlay: { pressed in
+                UpNextCard(next: next, stillWatching: stillWatching, counting: stillWatching || (model.settings?.autoplayNext ?? true), onPlay: { pressed in
                     if pressed { model.autoplays = 0 } else { model.autoplays += 1 }
                     play(next)
                 }, onCancel: { dismiss() })
@@ -634,6 +634,8 @@ private struct UpNextCard: View {
     let next: MediaItem
     /// Asks "Still watching?": the count runs 30 seconds and then leaves, and Keep watching plays `next`.
     let stillWatching: Bool
+    /// Counts down; false (Autoplay next episode off) waits for Play now.
+    let counting: Bool
     /// Plays `next`; true when the viewer pressed for it, false when the count ran out.
     let onPlay: (Bool) -> Void
     let onCancel: () -> Void
@@ -652,13 +654,16 @@ private struct UpNextCard: View {
                 Text(subtitle).font(.caption).foregroundStyle(.secondary)
             }
             Text(next.title).font(.title3).lineLimit(2)
-            ProgressView(value: Double(seconds - secondsLeft), total: Double(seconds))
+            if counting {
+                ProgressView(value: Double(seconds - secondsLeft), total: Double(seconds))
+            }
             HStack(spacing: 24) {
                 if stillWatching {
                     Button("Keep watching", systemImage: "play.fill") { onPlay(true) }.focused($playFocused)
                     Button("Stop (\(secondsLeft))", action: onCancel)
                 } else {
-                    Button("Play now (\(secondsLeft))", systemImage: "play.fill") { onPlay(true) }.focused($playFocused)
+                    Button(counting ? "Play now (\(secondsLeft))" : "Play now", systemImage: "play.fill") { onPlay(true) }
+                        .focused($playFocused)
                     Button("Cancel", action: onCancel)
                 }
             }
@@ -669,6 +674,7 @@ private struct UpNextCard: View {
         .onExitCommand(perform: onCancel)
         .task {
             secondsLeft = seconds
+            guard counting else { return }
             while secondsLeft > 0 {
                 try? await Task.sleep(for: .seconds(1))
                 if Task.isCancelled { return }

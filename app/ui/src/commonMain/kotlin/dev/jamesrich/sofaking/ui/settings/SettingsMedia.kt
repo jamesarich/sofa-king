@@ -37,6 +37,8 @@ import dev.jamesrich.sofaking.resources.captions_setting
 import dev.jamesrich.sofaking.resources.recordings_skip_commercials
 import dev.jamesrich.sofaking.resources.recordings_skip_commercials_help
 import dev.jamesrich.sofaking.resources.settings
+import dev.jamesrich.sofaking.resources.settings_autoplay_next
+import dev.jamesrich.sofaking.resources.settings_autoplay_next_help
 import dev.jamesrich.sofaking.resources.settings_buffer
 import dev.jamesrich.sofaking.resources.settings_buffer_fast
 import dev.jamesrich.sofaking.resources.settings_buffer_help
@@ -91,7 +93,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * The Library and DVR page: skipping intros and credits on a server with a [library], commercials on one with
- * [recordings], the seek steps both use, and hiding spoilers.
+ * [recordings], the seek steps both use, Up next's autoplay and hiding spoilers.
  */
 internal fun LazyListScope.libraryPage(
     settings: AppSettings,
@@ -116,6 +118,14 @@ internal fun LazyListScope.libraryPage(
                 stringResource(Res.string.settings_skip_credits_help),
                 settings,
                 actions,
+            )
+        }
+        item {
+            SettingToggle(
+                label = stringResource(Res.string.settings_autoplay_next),
+                help = stringResource(Res.string.settings_autoplay_next_help),
+                stored = settings.autoplayNext,
+                onChange = actions.onAutoplayNextChanged,
             )
         }
     }

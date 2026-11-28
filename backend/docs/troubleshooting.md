@@ -48,7 +48,7 @@ The examples use the Docker port, `SERVER_HOST:9193`, and the tokens in `$SOFA_A
 
 | Answer | Cause and fix |
 | --- | --- |
-| `429 CAPACITY_EXHAUSTED` | Every `SOFA_MAX_SESSIONS` slot holds a watch session or a busy player stream. Release unused sessions or wait for their 90-second leases to expire; previews and idle player sessions give way on their own. Raise `SOFA_MAX_SESSIONS` if the host can take it. |
+| `429 CAPACITY_EXHAUSTED` | Every `SOFA_MAX_SESSIONS` slot holds a watch session or a busy player stream. Release unused sessions or wait for their 90-second leases to expire; previews and idle player sessions give way on their own. Raise `SOFA_MAX_SESSIONS` if the host can take it. The server log's `playback limit: N of C slots, none can yield:` warning names each session holding a slot: its kind (`preview`, `watch` or `external` for a player stream), `busy` or `held` when it is, and its age; `nothing` there means the table was empty. |
 | `429` on a media request | The request's session already has 12 requests in flight. |
 | `503 CAPACITY_EXHAUSTED` playing a library file | `SOFA_MAX_TRANSCODES` files, virtual channels or multiview streams are already being copied or converted. Stop one, or raise it if the CPU or GPU keeps up. |
 

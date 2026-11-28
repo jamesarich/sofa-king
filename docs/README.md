@@ -27,5 +27,5 @@ Terms both parts use. Each part's docs index defines the rest.
 | Program | One scheduled show. XMLTV calls it a programme |
 | Playback session | The server's lease on one stream, under which the app holds one at a time. A live session opens as a preview or a watch, and the app promotes its preview to watch when the channel goes full screen. A library playback session, under `/api/v1/vod-sessions`, plays one library item or recording as the file is or with its streams copied or converted to HLS |
 | Recording | One program the server records from a channel into the recordings folder, scheduled by hand or by a series rule |
-| Media library | A folder of movies, TV shows or other videos under the server's media folder or its recordings folder, which the server scans. Its movies, shows, seasons, episodes and videos are library items |
+| Media library | A folder of movies, TV shows, other videos or music under the server's media folder or its recordings folder, which the server scans. Its movies, shows, seasons, episodes and videos are library items |
 | Watchlist | The household's list of library items to watch and guide titles to watch for, kept on the server, with the next airing of each title |

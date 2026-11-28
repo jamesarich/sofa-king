@@ -38,7 +38,7 @@ The roles screens use:
 | `primary`, `onPrimary` | The screen's main action, the focused guide cell, progress, the now line and links |
 | `primaryContainer` | The program airing now in the guide |
 | `secondaryContainer`, `onSecondaryContainer` | Every other button at rest, selected chips, badges |
-| `tertiary`, `tertiaryContainer` | Markers that must differ from progress: recording progress, chapter and break marks, the kids badge |
+| `tertiary`, `tertiaryContainer` | Markers that must differ from progress: recording progress, break marks on the seek bar, the kids badge |
 | `error`, `errorContainer` | Failures and destructive confirmations |
 | `outline` | Control borders, at 3:1 or more against the surfaces controls sit on |
 | `inverseSurface`, `inverseOnSurface` | The focused button's text on its light fill |

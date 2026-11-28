@@ -190,6 +190,9 @@ class WebItemPlayback internal constructor(private val parts: WebParts) {
         return skipToWeb(detail, positionMs.toLong(), durationMs.toLong(), viewModel.settings.value?.skips ?: Skips())
     }
 
+    /** Whether Up next counts down and plays the next episode by itself, as this browser's Settings say. */
+    fun autoplayNext(): Boolean = viewModel.settings.value?.autoplayNext ?: true
+
     /** What plays after [itemId]: the next episode, or the next season's first; null after a movie or a show's last. */
     fun upNext(itemId: String): Promise<WebItem?> = parts.scope.promise {
         val item = read?.item?.takeIf { it.id == itemId } ?: return@promise null

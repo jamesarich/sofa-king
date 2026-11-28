@@ -133,6 +133,7 @@ class SettingsActions(
     val onSkipChanged: (SkipKind, SkipMode) -> Unit = { _, _ -> },
     val onSeekStepsChanged: (SeekSteps) -> Unit = {},
     val onHideSpoilersChanged: (Boolean) -> Unit = {},
+    val onAutoplayNextChanged: (Boolean) -> Unit = {},
     val onSendCrashReportsChanged: (Boolean) -> Unit = {},
     val onSubtitleLookChanged: (SubtitleLook) -> Unit = {},
     val onLiveBreaksChanged: (LiveBreaks) -> Unit = {},

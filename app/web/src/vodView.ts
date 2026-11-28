@@ -216,7 +216,7 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
         if (next && !disposed) ctx.replace({ page: 'play', id: next.id, fromStart: false });
     }
 
-    /** The Up next card, which counts down to the next episode; Cancel leaves the player. */
+    /** The Up next card, which counts down to the next episode unless Settings turn that off; Cancel leaves the player. */
     function showUpNext(upcoming: WebItem): void {
         upNextTitle.textContent = upcoming.title;
         upNextLineEl.textContent = upNextLine(upcoming);
@@ -224,6 +224,9 @@ export function vodView(ctx: Context, itemId: string, fromStart: boolean): View 
         upNextCard.hidden = false;
         skipButton.hidden = true;
         playNowButton.focus();
+        // With Autoplay next episode off the card waits for Play now.
+        upNextLeft.hidden = !ctx.core.item.autoplayNext();
+        if (upNextLeft.hidden) return;
         let left = UP_NEXT_SECONDS;
         const tick = () => {
             upNextLeft.textContent = `Plays in ${left} s`;

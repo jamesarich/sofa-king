@@ -59,6 +59,8 @@ data class AppSettings(
     val seekSteps: SeekSteps = SeekSteps(),
     /** Whether an episode not started yet keeps its overview back and its still blurred ([hidesSpoilers]). */
     val hideSpoilers: Boolean = false,
+    /** Whether Up next counts down and plays the next episode by itself; off, its card waits for Play now. */
+    val autoplayNext: Boolean = true,
     /** How a library item's text subtitles look; live and recording captions follow [captionStyle]. */
     val subtitleLook: SubtitleLook = SubtitleLook(),
     /**
@@ -117,7 +119,8 @@ data class AppSettings(
             "guideDensity=$guideDensity, " +
             "appearance=$appearance, hiddenChannels=$hiddenChannels, " +
             "zapSkipsHidden=$zapSkipsHidden, skips=$skips, seekSteps=$seekSteps, " +
-            "hideSpoilers=$hideSpoilers, subtitleLook=$subtitleLook, liveBreaks=$liveBreaks, adsDodged=$adsDodged, " +
+            "hideSpoilers=$hideSpoilers, autoplayNext=$autoplayNext, subtitleLook=$subtitleLook, " +
+            "liveBreaks=$liveBreaks, adsDodged=$adsDodged, " +
             "favoritesOrder=$favoritesOrder, playback=$playback, clientId=$clientId, " +
             "preferencesSyncedAt=$preferencesSyncedAt, settingsPin=${if (settingsPin.isEmpty()) "unset" else "set"}, " +
             "trackChoices=${trackChoices.size}, kidsMode=$kidsMode, shareFavorites=$shareFavorites, " +
@@ -336,6 +339,8 @@ interface DisplaySettings {
     suspend fun setAppearance(appearance: Appearance)
 
     suspend fun setHideSpoilers(enabled: Boolean)
+
+    suspend fun setAutoplayNext(enabled: Boolean)
 
     /** Remembers the visualizer look [name] as the last shown. */
     suspend fun setVisualizerPreset(name: String)

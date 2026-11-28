@@ -129,6 +129,14 @@ struct SettingsView: View {
                 Text(strings.skipCreditsHelp)
             }
             Section {
+                Toggle(strings.autoplayNext, isOn: Binding(
+                    get: { model.settings?.autoplayNext ?? true },
+                    set: { model.core.setAutoplayNext(enabled: $0) }
+                ))
+            } footer: {
+                Text(strings.autoplayNextHelp)
+            }
+            Section {
                 Toggle(strings.hideSpoilers, isOn: Binding(
                     get: { model.settings?.hideSpoilers ?? false },
                     set: { model.core.setHideSpoilers(enabled: $0) }

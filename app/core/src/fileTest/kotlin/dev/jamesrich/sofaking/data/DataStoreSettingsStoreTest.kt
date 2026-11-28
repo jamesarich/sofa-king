@@ -217,6 +217,14 @@ class DataStoreSettingsStoreTest {
     }
 
     @Test
+    fun `Up next plays the next episode by itself until Autoplay next episode is turned off`() = runTest {
+        val store = newStore()
+        assertTrue(store.settings.first().autoplayNext)
+        store.setAutoplayNext(false)
+        assertFalse(store.settings.first().autoplayNext)
+    }
+
+    @Test
     fun `library subtitles start medium at the bottom on a box and keep what is chosen`() = runTest {
         val store = newStore()
         assertEquals(

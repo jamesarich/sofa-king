@@ -12,6 +12,9 @@ interface TvSettings {
     /** Whether an episode not started yet keeps its overview back and its still blurred. */
     fun setHideSpoilers(enabled: Boolean)
 
+    /** Whether Up next counts down and plays the next episode by itself; off, its card waits for Play now. */
+    fun setAutoplayNext(enabled: Boolean)
+
     /**
      * Counts [ms] more of ads the break screen covered on [day], a local date as `2026-10-22`, toward Ads dodged today.
      */
@@ -39,6 +42,8 @@ internal class TvSettingCalls(parts: TvParts) : TvSettings {
     override fun setSkip(kind: SkipKind, mode: SkipMode) = viewModel.setSkip(kind, mode)
 
     override fun setHideSpoilers(enabled: Boolean) = viewModel.setHideSpoilers(enabled)
+
+    override fun setAutoplayNext(enabled: Boolean) = viewModel.setAutoplayNext(enabled)
 
     override fun addAdsDodged(day: String, ms: Long) = viewModel.addAdsDodged(day, ms)
 

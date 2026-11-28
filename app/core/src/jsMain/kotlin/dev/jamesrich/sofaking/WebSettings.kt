@@ -25,6 +25,9 @@ class WebSettings internal constructor(parts: WebParts) {
         SkipMode.entries.firstOrNull { it.name == mode }?.let { viewModel.setSkip(skipKind, it) }
     }
 
+    /** Whether Up next counts down and plays the next episode by itself; off, its card waits for Play now. */
+    fun setAutoplayNext(enabled: Boolean) = viewModel.setAutoplayNext(enabled)
+
     /** Saves the server address and its API token; a null [apiToken] keeps the one saved. */
     fun saveServer(url: String, apiToken: String?) =
         viewModel.saveServer(url, apiToken ?: viewModel.settings.value?.apiToken.orEmpty())

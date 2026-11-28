@@ -151,6 +151,7 @@ private fun settingsActions(shell: AppShellState, vm: LineupViewModel, libraryVm
         onSkipChanged = vm::setSkip,
         onSeekStepsChanged = vm::setSeekSteps,
         onHideSpoilersChanged = vm::setHideSpoilers,
+        onAutoplayNextChanged = vm::setAutoplayNext,
         onSendCrashReportsChanged = vm::setSendCrashReports,
         onSubtitleLookChanged = vm::setSubtitleLook,
         onLiveBreaksChanged = vm::setLiveBreaks,

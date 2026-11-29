@@ -8,7 +8,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
@@ -16,6 +18,7 @@ import androidx.compose.ui.unit.Density
 import dev.jamesrich.sofaking.ItemDetailState
 import dev.jamesrich.sofaking.data.ExtraKind
 import dev.jamesrich.sofaking.data.ItemKind
+import dev.jamesrich.sofaking.data.MediaCollection
 import dev.jamesrich.sofaking.data.MediaItem
 import dev.jamesrich.sofaking.data.MediaItemDetail
 import dev.jamesrich.sofaking.ui.theme.SofaKingTheme
@@ -72,6 +75,45 @@ class ItemDetailsExtrasTest {
         }
 
     @Test
+    fun `a movie with a trailer has a Trailer button beside Play, which plays it from the start`() =
+        runSkikoComposeUiTest(Size(1920f, 3000f), Density(1f)) {
+            val played = mutableListOf<Pair<String, Boolean>>()
+            setContent {
+                SofaKingTheme {
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        ItemDetailsScreen(
+                            ItemDetailState.Ready(detail),
+                            season = null,
+                            selectedSeasonId = null,
+                            actions = ItemDetailsActions({ item, fromStart ->
+                                played += item.id to fromStart
+                            }, { _, _ -> }, {}, {}),
+                        )
+                    }
+                }
+            }
+            onNode(hasClickAction() and (hasText("Trailer") or hasContentDescription("Trailer"))).performClick()
+            assertEquals(listOf("x1" to true), played)
+        }
+
+    @Test
+    fun `a movie without a trailer has no Trailer button`() = runSkikoComposeUiTest(Size(1920f, 3000f), Density(1f)) {
+        setContent {
+            SofaKingTheme {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    ItemDetailsScreen(
+                        ItemDetailState.Ready(detail.copy(extras = detail.extras.drop(1))),
+                        season = null,
+                        selectedSeasonId = null,
+                        actions = ItemDetailsActions({ _, _ -> }, { _, _ -> }, {}, {}),
+                    )
+                }
+            }
+        }
+        onAllNodes(hasClickAction() and (hasText("Trailer") or hasContentDescription("Trailer"))).assertCountEquals(0)
+    }
+
+    @Test
     fun `back from a title like it lands on its card`() = runSkikoComposeUiTest(Size(1920f, 3000f), Density(1f)) {
         setContent {
             SofaKingTheme {
@@ -89,6 +131,40 @@ class ItemDetailsExtrasTest {
         waitForIdle()
         onNode(hasContentDescription("Prometheus, 2012")).assertIsFocused()
     }
+
+    @Test
+    fun `a movie in a collection lists the collection's other movies, and back from one lands on it`() =
+        runSkikoComposeUiTest(Size(1920f, 3000f), Density(1f)) {
+            val opened = mutableListOf<String>()
+            val aliens = MediaItem("m3", "movies", ItemKind.MOVIE, "Aliens", year = 1986)
+            val inCollection = detail.copy(
+                collection = MediaCollection("Alien Collection", listOf(movie, aliens)),
+                // One that is also like it takes focus in the collection's row, the one above.
+                related = detail.related + aliens,
+            )
+            assertEquals(listOf(aliens), collectionRow(inCollection), "the movie itself is not listed again")
+            setContent {
+                SofaKingTheme {
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        ItemDetailsScreen(
+                            ItemDetailState.Ready(inCollection),
+                            season = null,
+                            selectedSeasonId = null,
+                            actions = ItemDetailsActions({ _, _ -> }, { _, _ -> }, {}, {}, onOpenItem = {
+                                opened += it.id
+                            }),
+                            returnedFrom = "m3",
+                        )
+                    }
+                }
+            }
+            waitForIdle()
+            onAllNodesWithText("Alien Collection").assertCountEquals(1)
+            onAllNodes(hasContentDescription("Aliens, 1986")).assertCountEquals(2)
+            onAllNodes(hasContentDescription("Aliens, 1986"))[0].assertIsFocused()
+            onAllNodes(hasContentDescription("Aliens, 1986"))[0].performClick()
+            assertEquals(listOf("m3"), opened)
+        }
 
     @Test
     fun `a page with no extras or related titles shows neither row`() =

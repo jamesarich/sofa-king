@@ -62,10 +62,44 @@ class WebSettingsState(
     val recentChannels: Array<String>,
     val guideFilter: String?,
     val lastChannel: String?,
+    /** `AUTO`, `BUTTON` or `OFF`: how the player meets an intro, and the end credits. */
+    val skipIntros: String = "BUTTON",
+    val skipCredits: String = "BUTTON",
+    /** Up next counts down and plays the next episode by itself; false waits for Play now. */
+    val autoplayNext: Boolean = true,
 )
 
 @JsExport
 class WebCapabilities(val answered: Boolean, val library: Boolean)
+
+/** An audio or subtitle track as the player's picker lists it; a [picture] subtitle is one the server draws in. */
+@JsExport
+class WebTrack(val index: Int, val label: String, val picture: Boolean)
+
+/**
+ * A file's tracks, with the ones it starts with: [audioIndex] and [subtitleIndex] (null for no subtitles) are on in
+ * the picker, and [openAudio] is the audio track to ask the stream for, null for the file's own.
+ */
+@JsExport
+class WebTracks(
+    val audio: Array<WebTrack>,
+    val subtitles: Array<WebTrack>,
+    val audioIndex: Int?,
+    val openAudio: Int?,
+    val subtitleIndex: Int?,
+)
+
+/**
+ * The intro or credits the player is in, as this browser's skip settings meet it: [kind] is `intro` or `credits`,
+ * [endMs] where skipping lands in the item, [auto] when it skips itself after a countdown, and [runsToEnd] for credits
+ * that end with the item, so that skipping them means what plays next.
+ */
+@JsExport
+class WebSkip(val kind: String, val endMs: Double, val auto: Boolean, val runsToEnd: Boolean)
+
+/** A subtitle's text between two places in the item. */
+@JsExport
+class WebCue(val startMs: Double, val endMs: Double, val text: String)
 
 @JsExport
 class WebStream(
@@ -105,6 +139,11 @@ class WebItem(
     val progress: Double?,
     /** True when the server found no video or audio in the file, so it cannot play. */
     val unreadable: Boolean = false,
+    /**
+     * For one of an item's extras, what it is: `trailer`, `featurette`, `behind_the_scenes`, `deleted_scene`,
+     * `interview`, `scene`, `short` or `other`.
+     */
+    val extra: String? = null,
 )
 
 @JsExport
@@ -121,17 +160,34 @@ class WebHome(
     val libraries: Array<WebLibraryInfo>,
     /** True when [state] is `failed` because the server turned this device's token away. */
     val signedOut: Boolean = false,
+    /** The item the home leads with, or null when no row offers one. */
+    val spotlight: WebSpotlight? = null,
 )
+
+/**
+ * The item the library home leads with, as the Compose apps choose it: the first of Continue watching or, without
+ * one, of Recently added. [tagline] is the first sentence of its overview, and Play [resumes] an item in progress.
+ */
+@JsExport
+class WebSpotlight(val item: WebItem, val tagline: String?, val resumes: Boolean)
+
+/** The first item in title order under [letter] is at [offset] in the grid. */
+@JsExport
+class WebLetter(val letter: String, val offset: Int)
 
 @JsExport
 class WebGrid(
     val libraryId: String,
     val items: Array<WebItem>,
     val genres: Array<String>,
+    /** Where each first letter starts, in title order; empty in any other order. */
+    val letters: Array<WebLetter>,
     val total: Int,
     val hasMore: Boolean,
     val loading: Boolean,
     val error: String?,
+    /** The names of the library's collections, for a filter; empty in a library with none. */
+    val collections: Array<String>,
 )
 
 @JsExport
@@ -145,10 +201,27 @@ class WebItemDetail(
     val directors: Array<String>,
     val genres: Array<String>,
     val related: Array<WebItem>,
+    /** The cast with their roles and photos, where the server knows any; empty when [cast] is all there is. */
+    val people: Array<WebCastPerson>,
+    /** The name of the collection a movie is part of, and the collection's other movies in release order. */
+    val collection: String?,
+    val collectionItems: Array<WebItem>,
+    /** A movie's or show's trailers, featurettes and other extras, each with its [WebItem.extra]. */
+    val extras: Array<WebItem> = emptyArray(),
+    /** Each source's score as its page names it, as in "IMDb 7.8" or "Rotten Tomatoes 91%". */
+    val ratings: Array<String> = emptyArray(),
 )
 
+/** One of an item's cast: the role they play and their photo's address, either of which may be missing. */
 @JsExport
-class WebItemState(val state: String, val message: String, val detail: WebItemDetail?)
+class WebCastPerson(val name: String, val role: String?, val photo: String?)
+
+/**
+ * [state] is `loading`, `failed` (with [message]) or `ready` (with [detail]). [listed] says whether the item is on the
+ * household's watchlist, and is null for an item that cannot go on it or on a server without one.
+ */
+@JsExport
+class WebItemState(val state: String, val message: String, val detail: WebItemDetail?, val listed: Boolean? = null)
 
 internal fun Program.toWeb() = WebProgram(
     title,
@@ -205,6 +278,9 @@ internal fun AppSettings.toWeb() = WebSettingsState(
     recentChannels.toTypedArray(),
     guideFilter,
     lastChannel,
+    skips.intros.name,
+    skips.credits.name,
+    autoplayNext,
 )
 
 internal fun ServerCapabilities.toWeb() = WebCapabilities(answered, library)
@@ -245,6 +321,7 @@ internal fun WebParts.toWeb(item: MediaItem): WebItem {
         progress?.watched == true,
         progress?.takeIf { it.inProgress && !it.watched }?.fraction?.toDouble(),
         item.unreadable,
+        item.extra?.name?.lowercase(),
     )
 }
 
@@ -262,4 +339,9 @@ internal fun WebParts.toWeb(detail: MediaItemDetail) = WebItemDetail(
     detail.directors.toTypedArray(),
     detail.item.genres.toTypedArray(),
     detail.related.toWeb(this),
+    detail.people.map { WebCastPerson(it.name, it.role, it.photo) }.toTypedArray(),
+    detail.collection?.name,
+    detail.collection?.items.orEmpty().filter { it.id != detail.item.id }.toWeb(this),
+    detail.extras.toWeb(this),
+    detail.ratings.map { it.label }.toTypedArray(),
 )

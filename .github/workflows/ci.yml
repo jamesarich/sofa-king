@@ -17,6 +17,13 @@ on:
       - "!contract/**/*.md"
       # The Apple TV remote tests run the server's playback code from the tree.
       - "backend/server/src/main/kotlin/dev/jamesrich/sofaking/backend/playback/**"
+      - "backend/server/module.yaml"
+      - "backend/scripts/dist.sh"
+      - "backend/scripts/launcher.sh"
+      - "kotlin"
+      - "project.yaml"
+      - "kotlin.module-template.yaml"
+      - ".github/actions/kotlin-toolchain/**"
       - "gradle/**"
       - ".editorconfig"
       - "build-logic/**"
@@ -41,6 +48,13 @@ on:
       - "!contract/**/*.md"
       # The Apple TV remote tests run the server's playback code from the tree.
       - "backend/server/src/main/kotlin/dev/jamesrich/sofaking/backend/playback/**"
+      - "backend/server/module.yaml"
+      - "backend/scripts/dist.sh"
+      - "backend/scripts/launcher.sh"
+      - "kotlin"
+      - "project.yaml"
+      - "kotlin.module-template.yaml"
+      - ".github/actions/kotlin-toolchain/**"
       - "gradle/**"
       - ".editorconfig"
       - "build-logic/**"
@@ -51,6 +65,10 @@ on:
       - ".github/version.sh"
       - ".github/actions/apt-install/**"
   workflow_dispatch:
+    inputs:
+      walk_seed:
+        description: Seed of an iOS touch walk to replay (empty for a new one)
+        default: ""
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -128,9 +146,10 @@ jobs:
         uses: ./.github/actions/apt-install
         with:
           packages: ffmpeg
+      - uses: ./.github/actions/kotlin-toolchain
       - name: Build the server distribution
         working-directory: backend
-        run: ./gradlew --console=plain :server:installDist
+        run: scripts/dist.sh
       - name: Install Playwright
         run: |
           python3 -m venv build/playwright
@@ -214,11 +233,14 @@ jobs:
       # The touch tests run against the server's installed distribution serving fixture channels, which FFmpeg makes.
       - name: Install FFmpeg
         run: brew install ffmpeg
+      - uses: ./.github/actions/kotlin-toolchain
       - name: Build the server distribution
         working-directory: backend
-        run: ./gradlew --console=plain :server:installDist
+        run: scripts/dist.sh
       # The touch tests drive the iOS app in an iPhone simulator against a fresh fixture server.
       - name: Test the iOS app by touch
+        env:
+          WALK_SEED: ${{ inputs.walk_seed }}
         run: |
           out=build/ios-ui
           mkdir -p "$out"
@@ -233,6 +255,8 @@ jobs:
           export TEST_RUNNER_SOFAKING_SERVER="$SOFAKING_SERVER" TEST_RUNNER_SOFAKING_TOKEN="$SOFAKING_TOKEN"
           # A pull request walks 60 touches; main walks the full 150.
           if [ "${{ github.event_name }}" = pull_request ]; then export TEST_RUNNER_SOFAKING_WALK_STEPS=60; fi
+          # A run by hand replays a failed walk from the seed its failure names.
+          if [ -n "$WALK_SEED" ]; then export TEST_RUNNER_SOFAKING_WALK_SEED="$WALK_SEED"; fi
           # The newest iOS runtime's first iPhone.
           device=$(xcrun simctl list devices available --json | python3 -c 'import json, sys
           devices = json.load(sys.stdin)["devices"]
@@ -332,9 +356,10 @@ jobs:
       # which FFmpeg makes.
       - name: Install FFmpeg
         run: brew install ffmpeg
+      - uses: ./.github/actions/kotlin-toolchain
       - name: Build the server distribution
         working-directory: backend
-        run: ./gradlew --console=plain :server:installDist
+        run: scripts/dist.sh
       - name: Test the Apple TV app with the remote
         run: |
           out=build/tvos-ui

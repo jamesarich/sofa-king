@@ -75,8 +75,14 @@ data class ItemDetails(
     val studio: String? = null,
     val contentRating: String? = null,
     val rating: Double? = null,
+    /** The scores a `.nfo`'s `<ratings>` gives, one for each source. */
+    val ratings: List<Rating> = emptyList(),
     val cast: List<String> = emptyList(),
+    /** The roles a `.nfo` gives its [cast], by name. */
+    val roles: Map<String, String> = emptyMap(),
     val directors: List<String> = emptyList(),
+    /** The collection a movie's `.nfo` puts it in with `<set>`. */
+    val collection: String? = null,
     /** The TMDB id a `.nfo` or a `{tmdb-N}` tag in the name gives; it pins the TMDB match. */
     val tmdbId: Int? = null,
     /** The TheTVDB id a `.nfo` or a `{tvdb-N}` tag gives; for a show without a TMDB id, TMDB is asked for its own. */
@@ -147,6 +153,23 @@ data class ScanResult(
     }
 }
 
+/** A score from one [source], a `Wire.RatingSource` value, out of [max], with the [votes] behind it where known. */
+@Serializable
+data class Rating(val source: String, val value: Double, val max: Double = 10.0, val votes: Int? = null)
+
+/**
+ * One of the cast as TMDB credits them: the [role] they play and TMDB's image path of their [photo], such as
+ * `/abc.jpg`.
+ */
+@Serializable
+data class Credit(val name: String, val role: String? = null, val photo: String? = null)
+
+/**
+ * The [MetadataFacts.revision] a movie's or show's TMDB lookup is made under now; one kept under an older revision
+ * is made again on the next scan. 1 keeps the cast's roles and photos, 2 a movie's collection.
+ */
+internal const val FACTS_REVISION = 2
+
 /**
  * What TMDB says about a movie, show, season or episode; [poster] and [backdrop] are TMDB
  * image paths such as `/abc.jpg`.
@@ -163,7 +186,13 @@ data class MetadataFacts(
     val contentRating: String? = null,
     val rating: Double? = null,
     val cast: List<String> = emptyList(),
+    /** The [cast] with the role each plays and TMDB's photo of them, for a movie or a show. */
+    val credits: List<Credit> = emptyList(),
     val directors: List<String> = emptyList(),
+    /** For a movie or a show, the [FACTS_REVISION] its lookup was made under. */
+    val revision: Int = 0,
+    /** For a movie, the collection TMDB puts it in. */
+    val collection: String? = null,
     val runtimeMinutes: Int? = null,
     val poster: String? = null,
     val backdrop: String? = null,

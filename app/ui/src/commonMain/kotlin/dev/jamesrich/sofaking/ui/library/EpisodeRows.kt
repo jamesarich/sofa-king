@@ -34,7 +34,7 @@ import dev.jamesrich.sofaking.ui.DETAIL_SEPARATOR
 import dev.jamesrich.sofaking.ui.ProgressBar
 import dev.jamesrich.sofaking.ui.WIDESCREEN
 import dev.jamesrich.sofaking.ui.hoursAndMinutes
-import dev.jamesrich.sofaking.ui.theme.SofaAmber
+import dev.jamesrich.sofaking.ui.theme.SofaOnPictureAccent
 import dev.jamesrich.sofaking.ui.theme.tvFocus
 import org.jetbrains.compose.resources.stringResource
 
@@ -73,12 +73,15 @@ internal fun EpisodeRow(
     }
 }
 
-/** The episode's still, with its watched tick and progress. */
+/**
+ * The episode's still, with its watched tick and progress. Its frame is a step above the row's own container, which
+ * `surfaceVariant` is not in the dark and light schemes, so an episode without a still shows where one would be.
+ */
 @Composable
 private fun EpisodeThumb(episode: MediaItem, spoilersHidden: Boolean) {
     Box(
         Modifier.width(EPISODE_THUMB_WIDTH).aspectRatio(WIDESCREEN)
-            .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.medium),
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.medium),
     ) {
         Artwork(
             episode.stillOrBackdrop(),
@@ -90,7 +93,7 @@ private fun EpisodeThumb(episode: MediaItem, spoilersHidden: Boolean) {
         val progress = episode.progress
         if (progress?.watched == true) WatchedTick(Modifier.align(Alignment.TopEnd).padding(6.dp))
         if (progress != null && progress.inProgress) {
-            progress.fraction?.let { ProgressBar(it, Modifier.align(Alignment.BottomCenter), SofaAmber) }
+            progress.fraction?.let { ProgressBar(it, Modifier.align(Alignment.BottomCenter), SofaOnPictureAccent) }
         }
     }
 }

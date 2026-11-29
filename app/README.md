@@ -12,11 +12,12 @@ One remote, Sofa King simple: **Live** for the guide and the channels, **Library
 - **A full-screen player** with channel up and down, number entry, the previous channel, a channel list and a stream card with audio tracks and stream details.
 - **Back where you left off.** A cold start opens the last channel, or the Library or DVR tab if you left from there, and a saved lineup shows at once while the app refreshes.
 - **Recordings.** Record a program or a series from its details; the DVR tab plays recordings as they grow, resumes them and can skip the commercial breaks the server found ([DVR](docs/usage.md#dvr)).
-- **Your own library.** Search, Continue watching, poster grids, item pages, a seekable player with audio and subtitle choices, Skip intro and Up next ([library](docs/usage.md#library)), and music with radio, synced lyrics and a visualizer ([music](docs/usage.md#music)).
+- **One search** for the channels on now, the programs coming up and the libraries' titles and people ([search](docs/usage.md#search)).
+- **Your own library.** Continue watching, poster grids with collections, item pages with the cast, scores from several sources and the trailer, a seekable player with audio and subtitle choices, Skip intro and Up next ([library](docs/usage.md#library)), and music with radio, synced lyrics and a visualizer ([music](docs/usage.md#music)).
 - **Live captions.** CEA-608 and CEA-708 captions, with timing you can set per channel on Android ([captions](docs/usage.md#captions)).
 - **Light on the server.** One playback session at a time; a failed stream reconnects with backoff.
 
-These describe the Compose and SwiftUI apps. The web client has the guide as a list, the live player, the library and Settings, and [usage](docs/usage.md#web) lists what it lacks.
+These describe the Compose and SwiftUI apps. The web client has the guide as a grid or a list, the live player, Search, the library with music and Settings, and [usage](docs/usage.md#web) lists what it lacks.
 
 ## Platforms
 
@@ -26,7 +27,7 @@ These describe the Compose and SwiftUI apps. The web client has the guide as a l
 | Desktop | Linux, macOS and Windows, with [VLC](https://www.videolan.org/vlc/) 3 installed | MPEG-TS and HLS |
 | iPhone, iPad | iOS 17 or later, built from source | HLS |
 | Apple TV | tvOS 17 or later, as a SwiftUI app on the same data layer, built from source | HLS |
-| Web | Chrome, Edge, Firefox and Safari, served as [getting started](docs/getting-started.md#web) describes | HLS, through hls.js (the browser's own HLS on Safari); the guide as a list, the live player, the library and Settings |
+| Web | Chrome, Edge, Firefox and Safari, served as [getting started](docs/getting-started.md#web) describes | HLS, through hls.js (the browser's own HLS on Safari); the guide, the live player, Search, the library and Settings |
 
 Every platform needs a Sofa King server it can reach over the network.
 
@@ -44,7 +45,7 @@ The [documentation index](docs/README.md) lists every page. [CONTRIBUTING.md](..
 
 ## Limitations
 
-- The web app is a smaller client: no program grid or preview, recordings, multiview or parental controls ([web](docs/usage.md#web)). It does not discover the server; enter its address by hand. Android, Android TV, desktops, iPhone, iPad and Apple TV list the servers on their network.
+- The web app is a smaller client: no preview, recordings, multiview, music radio, lyrics or visualizer, or parental controls ([not on the web](docs/usage.md#not-on-the-web)). It does not discover the server; enter its address by hand. Android, Android TV, desktops, iPhone, iPad and Apple TV list the servers on their network.
 - iOS, Apple TV and the web play MPEG-TS channels as the HLS the server packages, so their first picture takes a few seconds longer; Android and desktops play MPEG-TS directly. Library files and recordings play on every platform, since the server converts what a player cannot take.
 - Caption timing and smoothing work on Android only. Chrome's built-in HLS player shows no captions.
 - Only music plays in the background ([music](docs/usage.md#music)). On an Android phone or tablet a video player shrinks into picture-in-picture when the app leaves the screen; elsewhere video stops, and a library item or recording resumes where it stopped.

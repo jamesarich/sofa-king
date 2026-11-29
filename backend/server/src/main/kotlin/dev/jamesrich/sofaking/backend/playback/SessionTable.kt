@@ -6,8 +6,11 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.sync.Mutex
 import org.slf4j.LoggerFactory
 import java.time.Clock
+import java.time.Duration
+import java.time.Instant
 
 internal val learnedLog = LoggerFactory.getLogger(AdClock::class.java)
+private val tableLog = LoggerFactory.getLogger(SessionTable::class.java)
 
 private const val REMEMBERED_PREEMPTED = 256
 
@@ -87,13 +90,34 @@ internal class SessionTable(private val clock: Clock, capacity: Int) {
                         onPreempted(it.request.channelId, channel)
                     }
             }
-            ?: throw ApiFailure(
-                HttpStatusCode.TooManyRequests,
-                Wire.ErrorCode.CAPACITY_EXHAUSTED,
-                "The server is at its playback limit; try again shortly",
-                true,
-            )
+            ?: run {
+                tableLog.warn(
+                    "playback limit: {} of {} slots, none can yield: {}",
+                    sessions.size,
+                    capacity,
+                    holders(now),
+                )
+                throw ApiFailure(
+                    HttpStatusCode.TooManyRequests,
+                    Wire.ErrorCode.CAPACITY_EXHAUSTED,
+                    "The server is at its playback limit; try again shortly",
+                    true,
+                )
+            }
     }
+
+    /**
+     * What holds each slot, for the log line a refusal writes: the session's kind, whether a request is in flight or
+     * its read is held, and its age, so a refusal says what to look at without ids, addresses or URLs.
+     */
+    private fun holders(now: Instant): String = sessions.values.joinToString { session ->
+        buildString {
+            append(if (session.external) "external" else session.intent)
+            if (session.busy) append(" busy")
+            if (session.held) append(" held")
+            append(' ').append(Duration.between(session.startedAt, now).seconds).append('s')
+        }
+    }.ifEmpty { "nothing" }
 
     /**
      * Ends [session] for [reason]: its requests stop, it leaves the table and the history, and what it found is logged

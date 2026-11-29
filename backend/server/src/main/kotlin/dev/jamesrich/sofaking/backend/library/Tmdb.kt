@@ -74,7 +74,13 @@ private val tmdbJson = Json {
 
 @Serializable internal data class TmdbCompany(val name: String = "")
 
-@Serializable internal data class TmdbPerson(val name: String = "", val job: String? = null)
+@Serializable internal data class TmdbPerson(
+    val name: String = "",
+    val job: String? = null,
+    /** For one of the cast, the part they play. */
+    val character: String? = null,
+    @SerialName("profile_path") val profilePath: String? = null,
+)
 
 @Serializable
 internal data class TmdbCredits(val cast: List<TmdbPerson> = emptyList(), val crew: List<TmdbPerson> = emptyList())
@@ -112,7 +118,11 @@ internal data class TmdbCredits(val cast: List<TmdbPerson> = emptyList(), val cr
     val credits: TmdbCredits? = null,
     @SerialName("release_dates") val releaseDates: TmdbReleases? = null,
     @SerialName("imdb_id") val imdbId: String? = null,
+    @SerialName("belongs_to_collection") val collection: TmdbCollection? = null,
 )
+
+/** The series a movie is part of, such as `Alien Collection`. */
+@Serializable internal data class TmdbCollection(val name: String = "")
 
 @Serializable internal data class TmdbShow(
     val id: Int,

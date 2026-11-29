@@ -45,8 +45,6 @@ import dev.jamesrich.sofaking.ui.library.LibraryGridActions
 import dev.jamesrich.sofaking.ui.library.LibraryGridScreen
 import dev.jamesrich.sofaking.ui.library.LibraryHomeActions
 import dev.jamesrich.sofaking.ui.library.LibraryHomeScreen
-import dev.jamesrich.sofaking.ui.library.LibrarySearchActions
-import dev.jamesrich.sofaking.ui.library.LibrarySearchScreen
 import dev.jamesrich.sofaking.ui.library.TrailerSessions
 import dev.jamesrich.sofaking.ui.library.TrailerSource
 import dev.jamesrich.sofaking.ui.library.stillOrBackdrop
@@ -62,7 +60,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /** What a library card's menu does on every library page: play from the start, or mark watched. */
-private fun cardMenu(shell: AppShellState, libraryVm: LibraryViewModel) = CardMenu(
+internal fun cardMenu(shell: AppShellState, libraryVm: LibraryViewModel) = CardMenu(
     onPlayFromStart = { shell.push(Route.Vod(it.id, fromStart = true)) },
     onSetWatched = libraryVm::setWatched,
 )
@@ -89,35 +87,13 @@ internal fun LibraryHomeDestination(
             onPlayItem = { shell.playItem(music, it) },
             onOpenLibrary = { shell.push(Route.LibraryGrid(it.id)) },
             onRetry = libraryVm::refreshHome,
-            onSearch = { voice -> shell.push(Route.LibrarySearch(), Arrival(search = voice)) },
+            onSearch = { voice -> shell.push(Route.Search(), Arrival(search = voice)) },
             menu = cardMenu(shell, libraryVm),
             onRemoveFromContinue = libraryVm::removeFromContinue,
             onRefresh = libraryVm::refreshHome,
         ),
         returnedFrom = arrival.returnedFrom,
         headerFocused = headerFocused,
-    )
-}
-
-/** Search across every library; the query outlives a trip to an item's page and back, in the entry's saved state. */
-@Composable
-internal fun LibrarySearchDestination(
-    route: Route.LibrarySearch,
-    arrival: Arrival,
-    shell: AppShellState,
-    libraryVm: LibraryViewModel,
-    music: MusicPlayback,
-) {
-    LibrarySearchScreen(
-        actions = LibrarySearchActions(
-            search = libraryVm::search,
-            onOpenItem = { shell.push(Route.LibraryItem(it.id)) },
-            onPlayItem = { shell.playItem(music, it) },
-            menu = cardMenu(shell, libraryVm),
-        ),
-        voice = arrival.search,
-        returnedFrom = arrival.returnedFrom,
-        initialQuery = route.query,
     )
 }
 
@@ -140,27 +116,27 @@ internal fun LibraryGridDestination(
             open?.unwatched ?: false,
             open?.takeIf { it.libraryId == route.libraryId }?.genre,
             open?.takeIf { it.libraryId == route.libraryId }?.view ?: MusicView.ARTISTS,
+            open?.takeIf { it.libraryId == route.libraryId }?.collection,
         )
     }
     val shown = grid?.takeIf { it.libraryId == route.libraryId }
     val view = shown?.view ?: MusicView.ARTISTS
+
+    // One control changes one choice and keeps the others.
+    fun reopen(
+        sort: LibrarySort = shown?.sort ?: LibrarySort.TITLE,
+        unwatched: Boolean = shown?.unwatched ?: false,
+        genre: String? = shown?.genre,
+        collection: String? = shown?.collection,
+    ) = libraryVm.openGrid(route.libraryId, sort, unwatched, genre, view, collection)
     LibraryGridScreen(
         library = (home as? LibraryHomeState.Ready)?.home?.libraries?.firstOrNull { it.id == route.libraryId },
         grid = shown,
         actions = LibraryGridActions(
-            onSort = { libraryVm.openGrid(route.libraryId, it, shown?.unwatched ?: false, shown?.genre, view) },
-            onUnwatched = {
-                libraryVm.openGrid(route.libraryId, shown?.sort ?: LibrarySort.TITLE, it, shown?.genre, view)
-            },
-            onGenre = {
-                libraryVm.openGrid(
-                    route.libraryId,
-                    shown?.sort ?: LibrarySort.TITLE,
-                    shown?.unwatched ?: false,
-                    it,
-                    view,
-                )
-            },
+            onSort = { reopen(sort = it) },
+            onUnwatched = { reopen(unwatched = it) },
+            onGenre = { reopen(genre = it) },
+            onCollection = { reopen(collection = it) },
             // Another view keeps its own genres and may not offer the sort, so it opens by title.
             onView = { libraryVm.openGrid(route.libraryId, LibrarySort.TITLE, false, null, it) },
             onOpenItem = { shell.nav = shell.nav.pushOver(route, Route.LibraryItem(it.id)) },
@@ -209,7 +185,7 @@ internal fun LibraryItemDestination(
             onSelectSeason = { pickedSeason = it },
             onRetry = page::retry,
             onRetrySeason = page::retrySeason,
-            onPerson = { shell.push(Route.LibrarySearch(query = it)) },
+            onPerson = { shell.push(Route.Search(query = it)) },
             onOpenShow = { shell.push(Route.LibraryItem(it)) },
             onOpenItem = { shell.push(Route.LibraryItem(it.id)) },
             onToggleWatchlist = libraryVm::toggleWatchlist,
@@ -274,6 +250,7 @@ internal fun VodDestination(
                 upNext = { libraryVm.upNext(item)?.also { next = it }?.upNext() },
                 onPlayNext = { next?.let { shell.replaceTop(Route.Vod(it.id)) } },
                 skips = prefs.skips,
+                autoplayNext = prefs.autoplayNext,
                 seekSteps = prefs.seekSteps,
                 subtitleLook = prefs.subtitleLook,
                 tracks = tracks,

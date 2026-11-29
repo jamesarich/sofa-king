@@ -1,6 +1,7 @@
 package dev.jamesrich.sofaking.ui.library
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -47,6 +48,8 @@ import dev.jamesrich.sofaking.resources.library_spotlight_resume
 import dev.jamesrich.sofaking.ui.LayoutProfile
 import dev.jamesrich.sofaking.ui.rememberAmbientTint
 import dev.jamesrich.sofaking.ui.theme.SofaButton
+import dev.jamesrich.sofaking.ui.theme.SofaOnPicture
+import dev.jamesrich.sofaking.ui.theme.SofaScrim
 import org.jetbrains.compose.resources.stringResource
 import kotlin.coroutines.coroutineContext
 
@@ -62,7 +65,8 @@ internal val LayoutProfile.spotlightStaysPut: Boolean get() = tv || (!compactWid
 /**
  * The backdrop, title, tagline and (off a TV) a Resume or Play button of [item]; [item] changes crossfade. It is never
  * a focus target on a TV: it only draws what [item] says, and the shelves' cards choose [item]. [onPlay] is null on a
- * TV, which has the cards and its Play key.
+ * TV, which has the cards and its Play key. A [pictured] spotlight fills the height it is given for its picture; one
+ * whose shelves have no pictures to show takes only its text's height.
  */
 @Composable
 internal fun Spotlight(
@@ -71,43 +75,59 @@ internal fun Spotlight(
     insets: PaddingValues,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    pictured: Boolean = true,
 ) {
     val motion = rememberMotionEnabled()
     val colors = MaterialTheme.colorScheme
     // With no art the panel fades from a raised surface into the page, so it never reads as a bright block.
     val panel = Brush.verticalGradient(listOf(colors.surfaceContainerHigh, colors.background))
-    Box(modifier.fillMaxWidth().background(panel)) {
+    val fill = if (pictured) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
+    // Without a picture the height is the text's, which changes with the item; it eases rather than jumps.
+    val size = if (pictured ||
+        !motion
+    ) {
+        Modifier
+    } else {
+        Modifier.animateContentSize(MaterialTheme.motionScheme.defaultEffectsSpec())
+    }
+    Box(modifier.fillMaxWidth().background(panel).then(size)) {
         Crossfade(
             targetState = item,
             animationSpec = if (motion) tween(FADE_MS) else snap(),
-            modifier = Modifier.fillMaxSize(),
+            modifier = fill,
             label = "spotlight",
         ) { shown ->
-            if (shown != null) SpotlightContent(shown, onPlay, insets, compact)
+            if (shown != null) SpotlightContent(shown, onPlay, insets, compact, fill)
         }
     }
 }
 
 @Composable
-private fun SpotlightContent(item: MediaItem, onPlay: ((MediaItem) -> Unit)?, insets: PaddingValues, compact: Boolean) {
+private fun SpotlightContent(
+    item: MediaItem,
+    onPlay: ((MediaItem) -> Unit)?,
+    insets: PaddingValues,
+    compact: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val art = item.spotlightArt()
     // A poster stands in for a missing backdrop, blurred so its grain does not read as a picture.
     val artModifier = if (item.backdrop == null) Modifier.fillMaxSize().blur(POSTER_BLUR) else Modifier.fillMaxSize()
-    Box(Modifier.fillMaxSize()) {
+    Box(modifier) {
         if (art != null) {
-            Box(Modifier.fillMaxSize().background(Color.Black))
+            Box(Modifier.fillMaxSize().background(SofaScrim))
             AsyncImage(art, contentDescription = null, contentScale = ContentScale.Crop, modifier = artModifier)
             // Dark scrims keep the text readable on any artwork in both themes.
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, SCRIM_BOTTOM))))
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(SCRIM_START, Color.Transparent))))
         }
-        val ink = if (art != null) Color.White else MaterialTheme.colorScheme.onSurface
+        val ink = if (art != null) SofaOnPicture else MaterialTheme.colorScheme.onSurface
         val padding = if (compact) {
             Modifier.padding(
                 16.dp,
             )
         } else {
-            Modifier.padding(insets.horizontalOnly()).padding(bottom = 20.dp)
+            Modifier.padding(insets.horizontalOnly()).padding(top = 16.dp, bottom = 20.dp)
         }
         Column(
             Modifier.align(Alignment.BottomStart).widthIn(max = TEXT_MAX_WIDTH).then(padding),
@@ -195,5 +215,5 @@ internal fun rememberMotionEnabled(): Boolean {
 private const val FADE_MS = 400
 private val POSTER_BLUR = 24.dp
 private val TEXT_MAX_WIDTH = 640.dp
-private val SCRIM_BOTTOM = Color.Black.copy(alpha = 0.85f)
-private val SCRIM_START = Color.Black.copy(alpha = 0.6f)
+private val SCRIM_BOTTOM = SofaScrim.copy(alpha = 0.85f)
+private val SCRIM_START = SofaScrim.copy(alpha = 0.6f)

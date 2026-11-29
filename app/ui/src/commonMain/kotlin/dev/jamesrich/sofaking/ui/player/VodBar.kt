@@ -59,6 +59,7 @@ import dev.jamesrich.sofaking.ui.rememberMinuteNow
 import dev.jamesrich.sofaking.ui.rememberTimeFormatter
 import dev.jamesrich.sofaking.ui.theme.SofaIcons
 import dev.jamesrich.sofaking.ui.theme.SofaOverlayScrim
+import dev.jamesrich.sofaking.ui.theme.overlaySurface
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
@@ -211,7 +212,7 @@ internal fun BoxScope.VodInfoBar(
                 .onSizeChanged { parts.barHeight = with(density) { it.height.toDp() } }
                 .widthIn(max = 1200.dp)
                 .fillMaxWidth()
-                .background(SofaOverlayScrim, MaterialTheme.shapes.small)
+                .overlaySurface()
                 .padding(BAR_CARD_PADDING),
             verticalArrangement = Arrangement.spacedBy(BAR_ROW_SPACING),
         ) {
@@ -335,7 +336,7 @@ private fun VodBarButtons(parts: VodParts, buttons: List<PlayerButtonItem>, cont
         ) {
             PlayerButtonRow(buttons, entry = parts.focus.buttons, onFocus = {
                 state.buttonsFocused = it
-            }, showLabel = false, onMenuOpen = state::showInfo)
+            }, showLabel = false, onMenuOpen = state::showInfo, onMenuOpenChange = { state.menuOpen = it })
         }
     } else if (buttons.isNotEmpty()) {
         PlayerButtonRow(
@@ -344,6 +345,7 @@ private fun VodBarButtons(parts: VodParts, buttons: List<PlayerButtonItem>, cont
             onFocus = { state.buttonsFocused = it },
             showLabel = true,
             onMenuOpen = state::showInfo,
+            onMenuOpenChange = { state.menuOpen = it },
         )
         if (!state.buttonsFocused) {
             Text(

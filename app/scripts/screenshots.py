@@ -5,7 +5,7 @@ as the platform can reach them. Writes <platform>-<screen>.png to --out, with th
 Appearance is pinned to Dark; `--appearance light` takes the tour again as <platform>-<screen>-light.png (desktop,
 Android phone and tablet; the TV is always dark). Android's status bar is in demo mode with the clock at 16:30.
 
-Platforms and what each needs besides FFmpeg and the server's distribution (`./gradlew :server:installDist` in backend/):
+Platforms and what each needs besides FFmpeg and the server's distribution (`scripts/dist.sh` in backend/):
 
 - web: Playwright for Python and the web app's build (`--app web/dist`, from `npm run build` in app/web), which the server
   serves at /app/, in Google Chrome (`--channel chrome`) or Playwright's own Chromium. It shows the Library tab and a show's page.
@@ -31,6 +31,7 @@ import sys
 import tempfile
 import time
 from datetime import datetime, timedelta, timezone
+from urllib.error import URLError
 import xml.etree.ElementTree as ElementTree
 
 from fixture_server import TOKEN, request, serve, wait_for
@@ -70,7 +71,17 @@ class App:
 
 
 def wait_for_session(base, seconds=60):
-    wait_for('a playback session', lambda: [s for s in request(base, '/api/v1/admin/sessions') if not s['external']], seconds)
+    try:
+        wait_for('a playback session', lambda: [s for s in request(base, '/api/v1/admin/sessions') if not s['external']], seconds)
+    except SystemExit:
+        # What holds the server's slots, for a refusal at the playback limit; the server log has the refusal's own line.
+        keys = ('channelId', 'intent', 'external', 'busy', 'startedAt', 'expiresAt')
+        try:
+            sessions = [{key: s.get(key) for key in keys} for s in request(base, '/api/v1/admin/sessions', timeout=30)]
+        except (URLError, TimeoutError, ConnectionError) as error:
+            sessions = f'unreadable: {error}'
+        print(f'sessions open: {sessions}', file=sys.stderr)
+        raise
 
 
 # Web
@@ -84,7 +95,8 @@ def web(args, out):
     width, height = args.size
     with showcase_server(out, SOFA_WEB_DIR=str(Path(args.app).resolve())) as base, sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel=args.channel, args=['--mute-audio', '--autoplay-policy=no-user-gesture-required'])
-        context = browser.new_context(viewport={'width': width, 'height': height}, device_scale_factor=args.scale)
+        # The web app follows the device's scheme; the docs show it dark like the other apps.
+        context = browser.new_context(viewport={'width': width, 'height': height}, device_scale_factor=args.scale, color_scheme='dark')
         page = context.new_page()
         page.on('pageerror', lambda error: print(f'page error: {error}', file=sys.stderr))
         settings = {'backend_url': {'t': 's', 'v': base}, 'api_token': {'t': 's', 'v': TOKEN}}

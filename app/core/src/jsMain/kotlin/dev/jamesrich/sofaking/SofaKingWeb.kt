@@ -36,7 +36,9 @@ class SofaKingWeb {
     val channels = WebChannels(parts)
     val guide = WebGuide(parts)
     val library = WebLibrary(parts)
+    val search = WebSearch(parts)
     val item = WebItemPlayback(parts)
+    val music = WebMusic(parts)
     val settings = WebSettings(parts)
     val decisions = WebDecisions(parts)
     val text = WebText()
@@ -52,6 +54,8 @@ internal class WebParts {
     val connection = ServerConnection(
         store.settings,
         scope,
+        // The page lists music libraries: their artists, albums and songs, which its player queues.
+        libraryKinds = listOf(Wire.LibraryKind.MUSIC),
         playbackProtocols = listOf(Wire.Protocol.HLS),
         viewerSync = ViewerSync(store, storage.client),
         householdSync = HouseholdSync(store),

@@ -19,6 +19,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.regex.Pattern
@@ -55,8 +56,13 @@ class TouchTest {
         // The walk's random swipes can leave the notification shade pulled down, which takes input focus from whatever
         // opens under it; the next test starts with it closed.
         device.executeShellCommand("cmd statusbar collapse")
+        // The emulator's virtual Wi-Fi drops now and then on a loaded runner (wpa_supplicant's CTRL-EVENT-DISCONNECTED,
+        // reason 4), and every connection made while the emulator moves to its cellular network fails, the test's own
+        // and the app's. The cellular network reaches the runner at the same 10.0.2.2 and stays up.
+        device.executeShellCommand("svc wifi disable")
+        val code = onceReachable { server.pairingCode() }
         val link = Uri.parse("sofaking://pair").buildUpon()
-            .appendQueryParameter("server", address).appendQueryParameter("code", server.pairingCode()).build()
+            .appendQueryParameter("server", address).appendQueryParameter("code", code).build()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         scenario = ActivityScenario.launch(Intent(Intent.ACTION_VIEW, link).setClass(context, MainActivity::class.java))
         // A start reopens the last channel full screen; Back leaves it for the guide.
@@ -130,16 +136,20 @@ class TouchTest {
             "A canceled back swipe left the player"
         }
 
-        // The bars hide again about three seconds after a swipe brings them back, so the next swipe follows soon.
+        // The bars hide again about three seconds after a swipe brings them back, so a swipe can find them hidden and
+        // only bring them back. On a loaded emulator a 30-step swipe takes a second rather than 150 ms, and the system
+        // can let one go by as no gesture at all (once all three of a fixed three did). So the swipes go on until the
+        // player leaves, for up to BACK_MS.
         var swipes = 0
-        while (swipes < BACK_SWIPES && device.hasObject(By.res(PLAYER))) {
+        val deadline = System.currentTimeMillis() + BACK_MS
+        while (device.hasObject(By.res(PLAYER)) && System.currentTimeMillis() < deadline) {
             device.swipe(edge.x, middle, device.displayWidth / 2, middle, SWIPE_STEPS)
             swipes++
             device.wait(Until.gone(By.res(PLAYER)), SWIPE_GAP_MS)
         }
-        println("Predictive back: the player left after $swipes back swipes")
+        println("Predictive back: $swipes back swipes")
         check(device.wait(Until.hasObject(By.res(GUIDE)), TIMEOUT_MS)) {
-            "$BACK_SWIPES back swipes did not return to the guide"
+            "$swipes back swipes in ${BACK_MS / 1_000} s did not return to the guide"
         }
         eventually("the channel to close") { server.watching().isEmpty() }
     }
@@ -226,6 +236,19 @@ class TouchTest {
 
     private fun appFocused(): Boolean = "$PACKAGE/" in focusedWindow()
 
+    /** The call's result once the fixture server answers, retried on a failed connection for up to [TIMEOUT_MS]. */
+    private fun <T> onceReachable(call: () -> T): T {
+        val deadline = System.currentTimeMillis() + TIMEOUT_MS
+        while (true) {
+            try {
+                return call()
+            } catch (e: IOException) {
+                if (System.currentTimeMillis() >= deadline) throw e
+                Thread.sleep(POLL_MS)
+            }
+        }
+    }
+
     private fun eventually(what: String, condition: () -> Boolean) {
         check(within(TIMEOUT_MS, condition)) { "Timed out waiting for $what" }
     }
@@ -258,7 +281,7 @@ class TouchTest {
         const val IDLE_MS = 1_000L
         const val SWIPE_STEPS = 30
         const val SWIPE_GAP_MS = 800L
-        const val BACK_SWIPES = 3
+        const val BACK_MS = 20_000L
         const val WALK_STEPS = 150
 
         private fun UiDevice.point(random: Random) =

@@ -39,6 +39,7 @@ import dev.jamesrich.sofaking.ui.WIDESCREEN
 import dev.jamesrich.sofaking.ui.screenPadding
 import dev.jamesrich.sofaking.ui.theme.SofaButton
 import dev.jamesrich.sofaking.ui.theme.SofaOverlayScrim
+import dev.jamesrich.sofaking.ui.theme.overlaySurface
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -54,6 +55,8 @@ internal fun BoxScope.UpNextCard(
     onPlay: () -> Unit,
     onCancel: () -> Unit,
     stillWatching: Boolean = false,
+    /** False shows no countdown: with Autoplay next episode off the card waits for Play now. */
+    counting: Boolean = true,
 ) {
     CornerCard(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
         Text(
@@ -84,6 +87,15 @@ internal fun BoxScope.UpNextCard(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        if (counting) Countdown(secondsLeft, stillWatching)
+        UpNextActions(pointerDriven, stillWatching, onPlay, onCancel)
+    }
+}
+
+/** The bar and the line that count [secondsLeft] down to playing the next item, or to leaving. */
+@Composable
+private fun Countdown(secondsLeft: Int, stillWatching: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         LinearProgressIndicator(
             progress = { 1f - secondsLeft.toFloat() / if (stillWatching) STILL_WATCHING_SECONDS else UP_NEXT_SECONDS },
             modifier = Modifier.fillMaxWidth(),
@@ -96,7 +108,6 @@ internal fun BoxScope.UpNextCard(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        UpNextActions(pointerDriven, stillWatching, onPlay, onCancel)
     }
 }
 
@@ -108,7 +119,7 @@ internal fun BoxScope.CornerCard(modifier: Modifier = Modifier, content: @Compos
             .align(Alignment.BottomEnd)
             .screenPadding()
             .width(420.dp)
-            .background(SofaOverlayScrim, MaterialTheme.shapes.small)
+            .overlaySurface()
             .padding(16.dp)
             .then(modifier),
         verticalArrangement = Arrangement.spacedBy(8.dp),

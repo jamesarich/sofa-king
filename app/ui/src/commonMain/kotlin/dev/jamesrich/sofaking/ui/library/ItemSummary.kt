@@ -39,9 +39,11 @@ import dev.jamesrich.sofaking.data.ItemKind
 import dev.jamesrich.sofaking.data.MediaItem
 import dev.jamesrich.sofaking.data.MediaItemDetail
 import dev.jamesrich.sofaking.data.PrimaryAction
+import dev.jamesrich.sofaking.data.WATCHLIST_KINDS
 import dev.jamesrich.sofaking.data.fileFacts
 import dev.jamesrich.sofaking.data.hidesSpoilers
 import dev.jamesrich.sofaking.data.primaryAction
+import dev.jamesrich.sofaking.data.trailerOf
 import dev.jamesrich.sofaking.resources.Res
 import dev.jamesrich.sofaking.resources.library_directors
 import dev.jamesrich.sofaking.resources.library_episodes
@@ -172,6 +174,7 @@ private fun Buttons(detail: MediaItemDetail, actions: ItemDetailsActions, primar
                 PlayFromStartAction { actions.onPlay(action.item, true) }
             }
         }
+        trailerOf(detail, kids = false)?.let { trailer -> TrailerAction { actions.onPlay(trailer, true) } }
         MusicButtons(item, actions, afterPlay = action != null)
         if (!item.kind.music) {
             val focus = if (action == null) Modifier.focusRequester(primaryFocus) else Modifier
@@ -201,9 +204,6 @@ private fun MusicButtons(item: MediaItem, actions: ItemDetailsActions, afterPlay
     val radio = actions.onRadio?.takeIf { item.kind == ItemKind.ARTIST || item.kind == ItemKind.ALBUM }
     if (radio != null) SofaButton(onClick = radio) { Text(stringResource(Res.string.library_radio)) }
 }
-
-/** What the watchlist takes: what a library lists at its top, not a season or an episode. */
-private val WATCHLIST_KINDS = setOf(ItemKind.MOVIE, ItemKind.SHOW, ItemKind.VIDEO)
 
 @Composable
 private fun primaryLabel(action: PrimaryAction, playsItself: Boolean): String {
@@ -262,7 +262,10 @@ private fun Overview(text: String) {
 
 private const val OVERVIEW_LINES = 4
 
-/** Year, length or seasons, rating and the picture's badges on one line. */
+/** The most of an item's scores the line under its title names, in the order the server lists them. */
+private const val RATINGS_SHOWN = 4
+
+/** Year, length or seasons, each source's score (or the one rating) and the picture's badges on one line. */
 @Composable
 private fun MetaLine(detail: MediaItemDetail) {
     val item = detail.item
@@ -283,10 +286,12 @@ private fun MetaLine(detail: MediaItemDetail) {
 
             else -> runtime(item.durationMs)?.let { add(it.hoursAndMinutes()) }
         }
-        item.rating?.let { add(stringResource(Res.string.library_rating, oneDecimal(it))) }
+        // Each source's score, or from a server that sends none, the item's one rating.
+        val rated = item.rating?.let { stringResource(Res.string.library_rating, oneDecimal(it)) }
+        addAll(detail.ratings.take(RATINGS_SHOWN).map { it.label }.ifEmpty { listOfNotNull(rated) })
         if (item.genres.isNotEmpty()) add(item.genres.take(3).joinToString(", "))
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             parts.joinToString(DETAIL_SEPARATOR),
             style = MaterialTheme.typography.bodyLarge,

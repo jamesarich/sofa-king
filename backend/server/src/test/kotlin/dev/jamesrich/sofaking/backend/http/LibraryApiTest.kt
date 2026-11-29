@@ -112,6 +112,8 @@ class LibraryApiTest {
         )
         assertEquals(HttpStatusCode.NotFound, client.get("/artwork/${episodes().first.id}/poster").status)
         assertEquals(HttpStatusCode.NotFound, client.get("/artwork/${show.id}/thumb").status)
+        assertEquals(HttpStatusCode.NotFound, client.get("/artwork/${show.id}/cast/0").status)
+        assertEquals(HttpStatusCode.NotFound, client.get("/artwork/${show.id}/cast/x").status)
     }
 
     @Test fun `watch state marks an episode watched and fills the home shelves`() = twoEpisodes {
@@ -344,7 +346,7 @@ class LibraryApiTest {
         try {
             val name = if (kind == LibraryKind.SHOWS) "TV" else "Movies"
             val library = runtime.libraries!!.create(name, kind, folder.toString())
-            runtime.libraries!!.scan(library.id)
+            runtime.libraries.scan(library.id)
             application { backendModule(store, clock, runtime, token, config = config) }
             Lib(this, dir, store, runtime, clock, library).block()
         } finally {

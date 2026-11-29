@@ -10,6 +10,7 @@ import dev.jamesrich.sofaking.backend.store.libraryItems
 import dev.jamesrich.sofaking.backend.store.openStore
 import dev.jamesrich.sofaking.backend.store.saveLibraryMetadata
 import dev.jamesrich.sofaking.backend.store.watchlist
+import dev.jamesrich.sofaking.contract.ItemRating
 import dev.jamesrich.sofaking.contract.LetterCount
 import dev.jamesrich.sofaking.contract.UpdatePlayState
 import dev.jamesrich.sofaking.contract.Wire
@@ -259,7 +260,10 @@ class LibraryCatalogTest {
         movies.file("Heat (1995)/Heat (1995).mkv")
         movies.file(
             "Heat (1995)/Heat (1995).nfo",
-            "<movie><title>Heat</title><genre>Crime</genre><plot>A heist.</plot></movie>",
+            "<movie><title>Heat</title><genre>Crime</genre><plot>A heist.</plot><actor><name>Al Pacino</name>" +
+                "<role>Vincent Hanna</role></actor><actor><name>Val Kilmer</name></actor>" +
+                "<ratings><rating name=\"imdb\" max=\"10\"><value>7.5</value><votes>700000</votes></rating>" +
+                "<rating name=\"metacritic\" max=\"100\"><value>76</value></rating></ratings></movie>",
         )
         Files.write(movies.resolve("Heat (1995)/poster.jpg"), jpeg)
         val library = s.service.create("Movies", LibraryKind.MOVIES, movies.toString())
@@ -276,6 +280,11 @@ class LibraryCatalogTest {
                         overview = "In space.",
                         genres = listOf("Horror"),
                         rating = 8.1,
+                        cast = listOf("Sigourney Weaver", "Tom Skerritt"),
+                        credits = listOf(
+                            Credit("Sigourney Weaver", "Ripley", "/weaver.jpg"),
+                            Credit("Tom Skerritt", "Dallas"),
+                        ),
                         poster = "/a.jpg",
                         backdrop = "/b.jpg",
                     ),
@@ -288,6 +297,13 @@ class LibraryCatalogTest {
                         title = "Heat (TMDB)",
                         overview = "TMDB plot.",
                         genres = listOf("Drama"),
+                        rating = 7.9,
+                        cast = listOf("Al Pacino", "Val Kilmer", "Robert De Niro"),
+                        credits = listOf(
+                            Credit("Al Pacino", "Lt. Vincent Hanna", "/pacino.jpg"),
+                            Credit("Val Kilmer", "Chris Shiherlis", "/kilmer.jpg"),
+                            Credit("Robert De Niro", "Neil McCauley"),
+                        ),
                         poster = "/h.jpg",
                     ),
                 ),
@@ -314,6 +330,110 @@ class LibraryCatalogTest {
         assertIs<ArtSource.Local>(view.getValue(heat.id).poster, "local art wins")
     }
 
+    @Test fun `an item's page names each of the cast with their role and photo`() = runBlocking<Unit> {
+        val calls = mutableListOf<String>()
+        val s = twoMovies(
+            HttpClient(
+                MockEngine { request ->
+                    calls += request.url.encodedPath
+                    respond(jpeg, HttpStatusCode.OK)
+                },
+            ),
+        )
+        val views = s.service.catalog.snapshot().views.values
+        val alien = views.first { it.item.title == "Alien" }
+        val people = s.service.catalog.item(alien.record.id).people
+        assertEquals(
+            listOf("Sigourney Weaver" to "Ripley", "Tom Skerritt" to "Dallas"),
+            people.map {
+                it.name to it.role
+            },
+        )
+        assertTrue(people[0].photo!!.startsWith("/artwork/${alien.record.id}/cast/0?v="), people[0].photo)
+        assertNull(people[1].photo, "TMDB has no picture of them")
+        assertNotNull(s.service.artwork!!.image(alien.castPhoto(0)!!))
+        assertEquals(listOf("/t/p/w185/weaver.jpg"), calls)
+        assertNull(alien.castPhoto(1))
+        assertNull(alien.castPhoto(7))
+
+        // A nfo's cast and roles win; TMDB lends the role the nfo leaves out and the photos of those it names.
+        val heat = views.first { it.item.title == "Heat" }
+        val nfo = s.service.catalog.item(heat.record.id)
+        assertEquals(listOf("Al Pacino", "Val Kilmer"), nfo.cast)
+        assertEquals(listOf("Vincent Hanna", "Chris Shiherlis"), nfo.people.map { it.role })
+        assertEquals(listOf(true, true), nfo.people.map { it.photo != null })
+    }
+
+    @Test fun `an item's page has a nfo's ratings by source, then TMDB's vote`() = runBlocking<Unit> {
+        val s = twoMovies()
+        val views = s.service.catalog.snapshot().views.values
+        val heat = s.service.catalog.item(views.first { it.item.title == "Heat" }.record.id)
+        assertEquals(
+            listOf(
+                ItemRating(Wire.RatingSource.IMDB, 7.5, 10.0, 700000),
+                ItemRating(Wire.RatingSource.METACRITIC, 76.0, 100.0),
+                ItemRating(Wire.RatingSource.TMDB, 7.9),
+            ),
+            heat.ratings,
+        )
+        assertEquals(7.5, heat.item.rating, "the nfo's default rating still wins on the card")
+        val alien = s.service.catalog.item(views.first { it.item.title == "Alien" }.record.id)
+        assertEquals(listOf(ItemRating(Wire.RatingSource.TMDB, 8.1)), alien.ratings, "no nfo: TMDB's vote alone")
+    }
+
+    @Test fun `movies of one collection are listed together, by a nfo's set or TMDB's`() = runBlocking<Unit> {
+        val s = setup()
+        val movies = s.root.resolve("movies")
+        movies.file("Alien (1979)/Alien (1979).mkv")
+        movies.file("Aliens (1986)/Aliens (1986).mkv")
+        movies.file(
+            "Aliens (1986)/Aliens (1986).nfo",
+            "<movie><title>Aliens</title><year>1986</year><set><name>alien collection</name></set></movie>",
+        )
+        movies.file("Alien 3 (1992)/Alien 3 (1992).mkv")
+        movies.file("Heat (1995)/Heat (1995).mkv")
+        val library = s.service.create("Movies", LibraryKind.MOVIES, movies.toString())
+        s.service.scan(library.id)
+        val ids = s.store.libraryItems(library.id).associate { it.title to it.id }
+        fun found(title: String, collection: String) = MetadataRecord(
+            ids.getValue(title),
+            1,
+            "2026-01-01T00:00:00Z",
+            MetadataFacts(title = title, collection = collection),
+        )
+        s.store.saveLibraryMetadata(
+            listOf(
+                found("Alien", "Alien Collection"),
+                found("Alien 3", "Alien Collection"),
+                found("Heat", "Heat Collection"),
+            ),
+        )
+        s.service.scan(library.id)
+        val catalog = s.service.catalog
+
+        // Named as its first movie names it; a collection of one movie is not listed.
+        val page = catalog.items(library.id, null, unwatched = false, cursor = null, limit = 10)
+        assertEquals(listOf("Alien Collection"), page.collections)
+        assertEquals(4, page.total)
+
+        val listed = catalog.items(
+            library.id,
+            "year",
+            unwatched = false,
+            cursor = null,
+            limit = 10,
+            collection = "ALIEN collection",
+        )
+        assertEquals(listOf("Alien 3", "Aliens", "Alien"), listed.items.map { it.title }, "newest first, by year")
+        assertEquals(3, listed.total)
+        assertEquals(0, catalog.items(library.id, null, false, null, 10, collection = "Heat Collection").total)
+
+        val alien = catalog.item(ids.getValue("Aliens")).collection
+        assertEquals("Alien Collection", alien?.name)
+        assertEquals(listOf("Alien", "Aliens", "Alien 3"), alien?.items?.map { it.title }, "in release order")
+        assertNull(catalog.item(ids.getValue("Heat")).collection)
+    }
+
     @Test fun `a TMDB image is downloaded once, and no path leads outside`() = runBlocking<Unit> {
         val calls = mutableListOf<String>()
         val s = twoMovies(
@@ -327,7 +447,7 @@ class LibraryCatalogTest {
         val alien = s.service.catalog.snapshot().views.values.first { it.item.title == "Alien" }
         val artwork = s.service.artwork!!
         assertNotNull(artwork.image(alien.poster!!))
-        assertNotNull(artwork.image(alien.poster!!))
+        assertNotNull(artwork.image(alien.poster))
         assertEquals(listOf("/t/p/w342/a.jpg"), calls, "a TMDB image is downloaded once")
         assertNull(artwork.image(ArtSource.Tmdb("/../etc.jpg", "w342")))
         assertNull(artwork.image(ArtSource.Local(s.root.resolve("movies"), "../outside.jpg")))

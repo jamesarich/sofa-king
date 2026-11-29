@@ -53,9 +53,10 @@ jobs:
       # The fixture channels are a clip FFmpeg generates; the server relays HLS through FFmpeg too.
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - uses: ./.github/actions/kotlin-toolchain
       - name: Build the server distribution
         working-directory: backend
-        run: ./gradlew --console=plain :server:installDist
+        run: scripts/dist.sh
       - name: Build the debug app and its tests
         working-directory: app
         run: ./gradlew --console=plain :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest
@@ -86,12 +87,17 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # The emulator drops off adb for a moment just after it boots, and the action's first command after the boot fails
+      # the step when it lands in that gap. The script marks that it started, so only a launch that never reached it is
+      # tried once more (see "Check the emulator's launch"); a failed test is not.
       - name: Run the touch tests in the emulator
+        id: emulator
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        env:
+        env: &emulator-env
           PHONE_WALK_STEPS: ${{ inputs.steps || '300' }}
           PHONE_WALK_SEED: ${{ inputs.seed }}
-        with:
+        with: &emulator
           api-level: 36
           target: google_apis
           arch: x86_64
@@ -102,13 +108,29 @@ jobs:
           # Each script line runs on its own, so the test run is one line; the walk's seed is in logcat.txt. A launch that
           # finds neither the guide nor the player leaves a screenshot on the emulator, pulled whatever the result.
           script: >-
-            adb logcat -c && (adb logcat -v threadtime > build/phone-tests/logcat.txt &) &&
+            touch "$RUNNER_TEMP/emulator-started" && adb logcat -c && (adb logcat -v threadtime > build/phone-tests/logcat.txt &) &&
             ./gradlew --console=plain :androidApp:connectedDebugAndroidTest
             -Pandroid.testInstrumentationRunnerArguments.sofakingServer="$PHONE_SERVER"
             -Pandroid.testInstrumentationRunnerArguments.sofakingToken="$PHONE_TOKEN"
             -Pandroid.testInstrumentationRunnerArguments.sofakingWalkSteps="$PHONE_WALK_STEPS"
             ${PHONE_WALK_SEED:+-Pandroid.testInstrumentationRunnerArguments.sofakingWalkSeed=$PHONE_WALK_SEED};
             status=$?; adb pull /sdcard/Download/phone-tests build/phone-tests/screenshots || true; exit $status
+      - name: Check the emulator's launch
+        id: launch
+        if: steps.emulator.outcome == 'failure'
+        run: |
+          if [ -f "$RUNNER_TEMP/emulator-started" ]; then
+            echo "::error::The emulator booted and the script failed; the step above has its log."
+            exit 1
+          fi
+          echo "The emulator never reached the script; launching it again once its first instance has quit."
+          timeout 60 sh -c 'while pgrep -f qemu-system >/dev/null; do sleep 1; done' || pkill -9 -f qemu-system || true
+          echo "again=true" >> "$GITHUB_OUTPUT"
+      - name: Run the touch tests in the emulator, launched again
+        if: steps.launch.outputs.again == 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env: *emulator-env
+        with: *emulator
       # An emulator that disappears mid-run leaves no log of its own; the kernel says whether it ran out of memory.
       - name: Show the kernel's memory kills
         if: failure()

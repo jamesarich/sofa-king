@@ -145,12 +145,12 @@ struct VodPlayerView: View {
                 .background(.thinMaterial, in: .rect(cornerRadius: 16))
             }
             if let next {
-                UpNextCard(next: next, stillWatching: stillWatching, onPlay: { pressed in
+                UpNextCard(next: next, stillWatching: stillWatching, counting: stillWatching || (model.settings?.autoplayNext ?? true), onPlay: { pressed in
                     if pressed { model.autoplays = 0 } else { model.autoplays += 1 }
                     play(next)
                 }, onCancel: { dismiss() })
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    .padding(60)
+                    .padding(UpNextCard.margin)
             }
         }
         .task { await open() }
@@ -634,6 +634,8 @@ private struct UpNextCard: View {
     let next: MediaItem
     /// Asks "Still watching?": the count runs 30 seconds and then leaves, and Keep watching plays `next`.
     let stillWatching: Bool
+    /// Counts down; false (Autoplay next episode off) waits for Play now.
+    let counting: Bool
     /// Plays `next`; true when the viewer pressed for it, false when the count ran out.
     let onPlay: (Bool) -> Void
     let onCancel: () -> Void
@@ -646,30 +648,33 @@ private struct UpNextCard: View {
         VStack(alignment: .leading, spacing: 16) {
             Text(stillWatching ? "Still watching?" : "Up next").font(.headline).foregroundStyle(.tint)
             Artwork(url: next.backdrop ?? next.poster, title: next.title)
-                .frame(width: 480, height: 270)
+                .upNextArtFrame()
                 .clipShape(.rect(cornerRadius: 12))
             if let subtitle = [next.showTitle, next.episodeLabel].compactMap({ $0 }).joined(separator: " · ").nilIfEmpty {
                 Text(subtitle).font(.caption).foregroundStyle(.secondary)
             }
             Text(next.title).font(.title3).lineLimit(2)
-            ProgressView(value: Double(seconds - secondsLeft), total: Double(seconds))
+            if counting {
+                ProgressView(value: Double(seconds - secondsLeft), total: Double(seconds))
+            }
             HStack(spacing: 24) {
                 if stillWatching {
                     Button("Keep watching", systemImage: "play.fill") { onPlay(true) }.focused($playFocused)
                     Button("Stop (\(secondsLeft))", action: onCancel)
                 } else {
-                    Button("Play now (\(secondsLeft))", systemImage: "play.fill") { onPlay(true) }.focused($playFocused)
+                    Button(counting ? "Play now (\(secondsLeft))" : "Play now", systemImage: "play.fill") { onPlay(true) }
+                        .focused($playFocused)
                     Button("Cancel", action: onCancel)
                 }
             }
         }
-        .frame(width: 480)
-        .padding(32)
+        .upNextCardFrame()
         .background(.thinMaterial, in: .rect(cornerRadius: 24))
         .onAppear { playFocused = true }
         .onExitCommand(perform: onCancel)
         .task {
             secondsLeft = seconds
+            guard counting else { return }
             while secondsLeft > 0 {
                 try? await Task.sleep(for: .seconds(1))
                 if Task.isCancelled { return }
@@ -677,6 +682,34 @@ private struct UpNextCard: View {
             }
             if stillWatching { onCancel() } else { onPlay(false) }
         }
+    }
+}
+
+/// The Up next card's sizes: fixed on Apple TV, and on an iPhone or iPad as wide as the screen leaves, up to the TV's
+/// width, so the card never runs off a phone held upright.
+private extension UpNextCard {
+    #if os(tvOS)
+    static let margin: CGFloat = 60
+    #else
+    static let margin: CGFloat = 16
+    #endif
+}
+
+private extension View {
+    @ViewBuilder func upNextArtFrame() -> some View {
+        #if os(tvOS)
+        frame(width: 480, height: 270)
+        #else
+        aspectRatio(16.0 / 9.0, contentMode: .fit).frame(maxWidth: 480)
+        #endif
+    }
+
+    @ViewBuilder func upNextCardFrame() -> some View {
+        #if os(tvOS)
+        frame(width: 480).padding(32)
+        #else
+        frame(maxWidth: 480).padding(20)
+        #endif
     }
 }
 

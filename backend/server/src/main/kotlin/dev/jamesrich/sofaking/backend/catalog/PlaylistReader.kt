@@ -9,7 +9,7 @@ private const val PLAYLIST_OFFERING_LIMIT = 20_000
 /** How much of a channel id stands in for a channel number the entry does not give. */
 private const val FALLBACK_NUMBER_LENGTH = 8
 
-private val ATTRIBUTE = Regex("([\\w-]+)=\"([^\"]*)\"")
+private val ATTRIBUTE = Regex("""([\w-]+)="([^"]*)"""")
 private val PROTOCOLS = setOf("hls", "mpegts")
 private val DUPLICATE = PlaylistEntry.Skipped("duplicate-source")
 

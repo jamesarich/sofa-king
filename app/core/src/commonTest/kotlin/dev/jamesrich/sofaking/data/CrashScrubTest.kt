@@ -108,7 +108,7 @@ class CrashScrubTest {
         val json = crashJson.encodeToString(report)
         assertFalse(json.contains("://"), json)
         assertFalse(json.contains("192.168"), json)
-        assertFalse(tokenShaped.containsMatchIn(json.replace(Regex("\"id\":\"[^\"]*\""), "")), json)
+        assertFalse(tokenShaped.containsMatchIn(json.replace(Regex(""""id":"[^"]*""""), "")), json)
         assertEquals("android-tv", report.platform)
         assertEquals("0.30.0-12", report.appVersion)
         assertEquals("Chromecast", report.device)

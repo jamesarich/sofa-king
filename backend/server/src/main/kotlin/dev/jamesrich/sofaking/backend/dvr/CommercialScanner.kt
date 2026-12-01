@@ -130,7 +130,7 @@ internal class CommercialScanner(
         for ((source, result) in runs) {
             val e = result.exceptionOrNull() ?: continue
             log.warn(
-                "commercial scan failed id={} title=\"{}\" source={} class={} message=\"{}\"",
+                """commercial scan failed id={} title="{}" source={} class={} message="{}"""",
                 recording.id,
                 recording.title,
                 source,

@@ -126,14 +126,14 @@ private suspend fun playlist(
     call.response.header(HttpHeaders.CacheControl, "no-store")
     call.respondTextWriter(ContentType.parse("audio/x-mpegurl").withCharset(Charsets.UTF_8)) {
         val guide = "$base${selection.path}/guide.xml$query"
-        write("#EXTM3U url-tvg=\"$guide\" x-tvg-url=\"$guide\"\n")
+        write("""#EXTM3U url-tvg="$guide" x-tvg-url="$guide"""" + "\n")
         for (channel in channels) {
             // Players infer the stream type from the suffix; a channel with no eligible source
             // lists as TS and fails at play time.
             val suffix = if (!allTs && preferred[channel.id]?.protocol == "hls") "m3u8" else "ts"
             write(
-                "#EXTINF:-1 tvg-id=\"${channel.id}\" tvg-chno=\"${attribute(channel.displayNumber)}\" " +
-                    "tvg-name=\"${attribute(channel.name)}\"",
+                """#EXTINF:-1 tvg-id="${channel.id}" tvg-chno="${attribute(channel.displayNumber)}" """ +
+                    """tvg-name="${attribute(channel.name)}"""",
             )
             val logo = channel.logo?.let { runtime.logos.publicUrl(base, it) }
             logo?.let { write(" tvg-logo=\"$it\"") }
@@ -173,7 +173,10 @@ private suspend fun guide(call: ApplicationCall, runtime: LiveRuntime, now: Inst
     val base = publicBase(call)
     call.response.header(HttpHeaders.CacheControl, "no-store")
     call.respondTextWriter(ContentType.Application.Xml.withCharset(Charsets.UTF_8)) {
-        write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<tv generator-info-name=\"sofa-king-backend\">\n")
+        write(
+            """<?xml version="1.0" encoding="UTF-8"?>""" + "\n" + """<tv generator-info-name="sofa-king-backend">""" +
+                "\n",
+        )
         for (channel in channels) {
             write(
                 "<channel id=\"${xml(channel.id)}\"><display-name>${xml(channel.name)}</" +
@@ -231,7 +234,7 @@ internal fun authorizeOutput(
     }
 }
 
-private val HOST_HEADER = Regex("[A-Za-z0-9.\\-\\[\\]:]{1,253}")
+private val HOST_HEADER = Regex("""[A-Za-z0-9.\-\[\]:]{1,253}""")
 
 /**
  * The address the player reached us by, so generated URLs work through port mappings;

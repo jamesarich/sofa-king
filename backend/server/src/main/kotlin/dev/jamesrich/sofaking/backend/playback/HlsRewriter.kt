@@ -8,7 +8,7 @@ import java.net.URI
 import java.net.URISyntaxException
 
 object HlsRewriter {
-    private val uriAttribute = Regex("(?<![A-Z-])URI=\"([^\"]+)\"")
+    private val uriAttribute = Regex("""(?<![A-Z-])URI="([^"]+)"""")
     suspend fun rewrite(text: String, base: URI, path: suspend (String) -> String): String {
         if (!text.trimStart().startsWith("#EXTM3U")) {
             throw ApiFailure(

@@ -39,7 +39,7 @@ segment.ts?token=private
 
     @Test fun `rejects unsupported variable steering and non HTTP resource schemes`() = runBlocking<Unit> {
         for (text in listOf(
-            "#EXTM3U\n#EXT-X-DEFINE:NAME=\"x\",VALUE=\"y\"",
+            "#EXTM3U\n" + """#EXT-X-DEFINE:NAME="x",VALUE="y"""",
             "#EXTM3U\nfile:///etc/passwd",
             "#EXTM3U\n#EXT-X-CONTENT-STEERING:SERVER-URI=\"secret\"",
         )) {

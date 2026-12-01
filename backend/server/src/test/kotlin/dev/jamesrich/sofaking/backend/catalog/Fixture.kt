@@ -281,72 +281,78 @@ class Fixture : AutoCloseable {
                     } else if (withdrawn) {
                         "#EXTM3U\n"
                     } else if (partial) {
-                        "#EXTM3U\n#EXTINF:-1 tvg-id=\"station\" tvg-chno=\"5\" " +
-                            "group-title=\"News\",Station\n$base/master.m3u8\n#EXTINF:-1 tvg-chno=\"9\",Nameless " +
-                            "Id\n$base/other.m3u8\n#EXTINF:-1 tvg-id=\"station\" tvg-chno=\"5\" " +
-                            "group-title=\"News\",Station\n$base/master.m3u8?token=dup\n"
+                        "#EXTM3U\n" + """#EXTINF:-1 tvg-id="station" tvg-chno="5" """ +
+                            """group-title="News",Station""" + "\n$base/master.m3u8\n" +
+                            """#EXTINF:-1 tvg-chno="9",Nameless """ +
+                            "Id\n$base/other.m3u8\n" + """#EXTINF:-1 tvg-id="station" tvg-chno="5" """ +
+                            """group-title="News",Station""" + "\n$base/master.m3u8?token=dup\n"
                     } else {
-                        "#EXTM3U\n#EXTINF:-1 tvg-id=\"station\" tvg-chno=\"5\" " +
-                            "group-title=\"News\",Station\n$base/master.m3u8\n"
+                        "#EXTM3U\n" + """#EXTINF:-1 tvg-id="station" tvg-chno="5" """ +
+                            """group-title="News",Station""" + "\n$base/master.m3u8\n"
                     }
 
                 "/frozen-feed.m3u" ->
-                    "#EXTM3U\n#EXTINF:-1 tvg-id=\"station\" tvg-chno=\"5\" " +
-                        "group-title=\"News\",Station\n$base/frozen.m3u8\n"
+                    "#EXTM3U\n" + """#EXTINF:-1 tvg-id="station" tvg-chno="5" """ +
+                        """group-title="News",Station""" + "\n$base/frozen.m3u8\n"
 
                 "/frozen.m3u8" ->
                     "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:3\n#EXTINF:2,\nsegment.ts\n" +
                         "#EXTINF:2,\nsegment.ts?n=4\n"
 
                 "/alt-feed.m3u" ->
-                    "#EXTM3U\n#EXTINF:-1 tvg-id=\"station\" tvg-chno=\"5\" " +
-                        "group-title=\"News\",Station\n$base/alt.m3u8\n"
+                    "#EXTM3U\n" + """#EXTINF:-1 tvg-id="station" tvg-chno="5" """ +
+                        """group-title="News",Station""" + "\n$base/alt.m3u8\n"
 
                 "/captioned-feed.m3u" ->
-                    "#EXTM3U\n#EXTINF:-1 tvg-id=\"captioned\" tvg-chno=\"13\",Captioned\n$base/captioned.m3u8\n"
+                    "#EXTM3U\n" + """#EXTINF:-1 tvg-id="captioned" tvg-chno="13",Captioned""" +
+                        "\n$base/captioned.m3u8\n"
 
                 "/captioned.m3u8" ->
                     "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:1\n#EXTINF:2,\ncc-segment.ts\n"
 
-                "/ts-feed.m3u" -> "#EXTM3U\n#EXTINF:-1 tvg-id=\"ts-station\" tvg-chno=\"6\",TS Station\n$base/live.ts\n"
+                "/ts-feed.m3u" ->
+                    "#EXTM3U\n" + """#EXTINF:-1 tvg-id="ts-station" tvg-chno="6",TS Station""" +
+                        "\n$base/live.ts\n"
 
                 "/many-feed.m3u" -> "#EXTM3U\n" + (0 until MANY).joinToString("") {
-                    "#EXTINF:-1 tvg-id=\"many-$it\" tvg-chno=\"${100 + it}\",Many $it\n$base/master.m3u8?c=$it\n"
+                    """#EXTINF:-1 tvg-id="many-$it" tvg-chno="${100 + it}",Many $it""" + "\n$base/master.m3u8?c=$it\n"
                 }
 
                 "/many-guide.xml" ->
                     scheduleXml((0 until MANY).filter { it % 50 != 5 }.associate { "many-$it" to listOf("First $it") })
 
                 "/twin-feed.m3u" ->
-                    "#EXTM3U\n#EXTINF:-1 tvg-id=\"twin-station\" tvg-chno=\"5\" group-title=\"US: " +
-                        "News\",STATION\n$base/twin.m3u8\n#EXTINF:-1 tvg-id=\"twin-sports\" tvg-chno=\"12\" " +
-                        "group-title=\"US: Sports\",Twin Sports\n$base/twin-sports.m3u8\n"
+                    "#EXTM3U\n" + """#EXTINF:-1 tvg-id="twin-station" tvg-chno="5" group-title="US: """ +
+                        """News",STATION""" + "\n$base/twin.m3u8\n" +
+                        """#EXTINF:-1 tvg-id="twin-sports" tvg-chno="12" """ +
+                        """group-title="US: Sports",Twin Sports""" + "\n$base/twin-sports.m3u8\n"
 
                 "/ext-feed.m3u" ->
-                    "#EXTM3U\n#EXTINF:-1 tvg-id=\"ext-station\" tvg-chno=\"7\",Extensionless\n$base/resolve?id=1\n"
+                    "#EXTM3U\n" + """#EXTINF:-1 tvg-id="ext-station" tvg-chno="7",Extensionless""" +
+                        "\n$base/resolve?id=1\n"
 
                 "/fake-feed.m3u" ->
-                    "#EXTM3U\n#EXTINF:-1 tvg-id=\"fake-station\" tvg-chno=\"8\",Mislabeled\n$base/fake.m3u8\n"
+                    "#EXTM3U\n" + """#EXTINF:-1 tvg-id="fake-station" tvg-chno="8",Mislabeled""" + "\n$base/fake.m3u8\n"
 
                 "/proxy-feed.m3u" ->
-                    "#EXTM3U\n#EXTINF:-1 tvg-id=\"proxy-station\" tvg-chno=\"9\",Proxied\n$proxyStreamUrl\n"
+                    "#EXTM3U\n" + """#EXTINF:-1 tvg-id="proxy-station" tvg-chno="9",Proxied""" + "\n$proxyStreamUrl\n"
 
                 "/branded-feed.m3u" ->
-                    "#EXTM3U\n#EXTINF:-1 tvg-id=\"logo-station\" tvg-chno=\"11\" " +
-                        "tvg-logo=\"$logoUrl\" group-title=\"News\",Logo Station\n$base/master.m3u8\n"
+                    "#EXTM3U\n" + """#EXTINF:-1 tvg-id="logo-station" tvg-chno="11" """ +
+                        """tvg-logo="$logoUrl" group-title="News",Logo Station""" + "\n$base/master.m3u8\n"
 
                 "/resolve" -> "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=100000\nmedia.m3u8\n"
 
                 "/guide.xml" -> guideXml(false)
 
                 "/learn-feed.m3u" ->
-                    "#EXTM3U\n#EXTINF:-1 tvg-id=\"learn-show\" tvg-chno=\"30\",Learn " +
-                        "Show\n$base/learn-show.m3u8\n#EXTINF:-1 tvg-id=\"nfl-network\" tvg-chno=\"31\",NFL " +
+                    "#EXTM3U\n" + """#EXTINF:-1 tvg-id="learn-show" tvg-chno="30",Learn """ +
+                        "Show\n$base/learn-show.m3u8\n" + """#EXTINF:-1 tvg-id="nfl-network" tvg-chno="31",NFL """ +
                         "Network\n$base/nfl-network.m3u8\n"
 
                 "/learn2-feed.m3u" ->
-                    "#EXTM3U\n#EXTINF:-1 tvg-id=\"show-tv\" tvg-chno=\"40\",Learn Show " +
-                        "TV\n$base/show-tv.m3u8\n#EXTINF:-1 tvg-id=\"nfl-channel\" tvg-chno=\"41\",NFL " +
+                    "#EXTM3U\n" + """#EXTINF:-1 tvg-id="show-tv" tvg-chno="40",Learn Show """ +
+                        "TV\n$base/show-tv.m3u8\n" + """#EXTINF:-1 tvg-id="nfl-channel" tvg-chno="41",NFL """ +
                         "Channel\n$base/nfl-channel.m3u8\n"
 
                 "/learn-guide.xml" -> scheduleXml(
@@ -365,9 +371,9 @@ class Fixture : AutoCloseable {
                 )
 
                 "/master.m3u8" ->
-                    "#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"audio\",NAME=\"English\"," +
-                        "URI=\"audio.m3u8\"\n#EXT-X-STREAM-INF:BANDWIDTH=100000," +
-                        "AUDIO=\"audio\"\nmedia.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=200000\nloop\n"
+                    "#EXTM3U\n" + """#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="audio",NAME="English",""" +
+                        """URI="audio.m3u8"""" + "\n#EXT-X-STREAM-INF:BANDWIDTH=100000," +
+                        """AUDIO="audio"""" + "\nmedia.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=200000\nloop\n"
 
                 "/media.m3u8", "/audio.m3u8" ->
                     "#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-KEY:METHOD=AES-128," +
@@ -411,26 +417,26 @@ class Fixture : AutoCloseable {
         append("<tv>")
         if (withChannels) {
             append(
-                "<channel id=\"station\"><display-name>Station HD</display-name><icon " +
-                    "src=\"$base/station.png\"/></channel><channel " +
-                    "id=\"other\"><display-name>Other</display-name></channel>",
+                """<channel id="station"><display-name>Station HD</display-name><icon """ +
+                    """src="$base/station.png"/></channel><channel """ +
+                    """id="other"><display-name>Other</display-name></channel>""",
             )
         }
         val metadata = if (guideMetadata) {
-            "<sub-title>Pilot &amp; Plans</sub-title><category lang=\"en\">Sports</category><episode-num " +
-                "system=\"xmltv_ns\">1.4.</episode-num>" +
-                "<episode-num system=\"onscreen\">S02E05</episode-num><new/><rating " +
-                "system=\"VCHIP\"><value>TV-PG</value></rating>"
+            """<sub-title>Pilot &amp; Plans</sub-title><category lang="en">Sports</category><episode-num """ +
+                """system="xmltv_ns">1.4.</episode-num>""" +
+                """<episode-num system="onscreen">S02E05</episode-num><new/><rating """ +
+                """system="VCHIP"><value>TV-PG</value></rating>"""
         } else {
             ""
         }
         append(
-            "<programme channel=\"station\" start=\"20261010080000 -0500\" stop=\"20261010090000 " +
-                "-0500\"><title>Morning</title>$metadata</programme>",
+            """<programme channel="station" start="20261010080000 -0500" stop="20261010090000 """ +
+                """-0500"><title>Morning</title>$metadata</programme>""",
         )
         append(
-            "<programme channel=\"other\" start=\"20261010080000 -0500\" stop=\"20261010090000 " +
-                "-0500\"><title>Elsewhere</title></programme>",
+            """<programme channel="other" start="20261010080000 -0500" stop="20261010090000 """ +
+                """-0500"><title>Elsewhere</title></programme>""",
         )
         append("</tv>")
     }
@@ -441,8 +447,8 @@ class Fixture : AutoCloseable {
         for ((channel, titles) in channels) {
             titles.forEachIndexed { hour, title ->
                 append(
-                    "<programme channel=\"$channel\" start=\"202610101${3 + hour}0000 +0000\" " +
-                        "stop=\"202610101${4 + hour}0000 +0000\"><title>$title</title></programme>",
+                    """<programme channel="$channel" start="202610101${3 + hour}0000 +0000" """ +
+                        """stop="202610101${4 + hour}0000 +0000"><title>$title</title></programme>""",
                 )
             }
         }
@@ -466,8 +472,8 @@ class Fixture : AutoCloseable {
         )
 
         /** An SVG with a script element, which the server must store and serve byte for byte and never run. */
-        const val SVG = "<?xml version=\"1.0\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1\" " +
-            "height=\"1\"><script>alert(1)</script><rect width=\"1\" height=\"1\"/></svg>"
+        const val SVG = """<?xml version="1.0"?>""" + "\n" + """<svg xmlns="http://www.w3.org/2000/svg" width="1" """ +
+            """height="1"><script>alert(1)</script><rect width="1" height="1"/></svg>"""
 
         /**
          * MPEG-TS packets of video whose second packet carries an SEI message of A/53 caption data with one CEA-608

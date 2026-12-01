@@ -118,7 +118,7 @@ class AdminPortalSetupTest : AdminPortalCase() {
                         dialog.contains("Turns on Pluto TV, Whale TV+"),
                     dialog.substringAfter("<div class=\"modal\">").take(800),
                 )
-                assertTrue(dialog.contains("name=\"svc\" value=\"pluto\""), "the confirmation carries the form")
+                assertTrue(dialog.contains("""name="svc" value="pluto""""), "the confirmation carries the form")
                 assertEquals(0, restarts)
                 assertEquals(4, runtime.setup!!.document().providers.size, "nothing is written before the confirmation")
 
@@ -174,7 +174,7 @@ class AdminPortalSetupTest : AdminPortalCase() {
                 assertTrue(
                     asked.contains(
                         "Builds the starter lineup from them",
-                    ) && asked.contains("name=\"starter\" value=\"on\""),
+                    ) && asked.contains("""name="starter" value="on""""),
                     asked.substringAfter("<div class=\"modal\">").take(800),
                 )
                 assertFalse(Files.exists(runtime.setup!!.policyPath), "nothing is written before the confirmation")

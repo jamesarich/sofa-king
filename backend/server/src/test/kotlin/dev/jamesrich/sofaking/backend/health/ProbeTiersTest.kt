@@ -194,7 +194,7 @@ class ProbeTiersTest {
                 val ffmpeg = dir.resolve("ffmpeg").also {
                     Files.writeString(
                         it,
-                        "#!/bin/sh\nprintf 'out_time_us=-80000\\nout_time_us=29960000\\nprogress=end\\n'\n",
+                        "#!/bin/sh\n" + """printf 'out_time_us=-80000\nout_time_us=29960000\nprogress=end\n'""" + "\n",
                     )
                     it.toFile().setExecutable(true)
                 }

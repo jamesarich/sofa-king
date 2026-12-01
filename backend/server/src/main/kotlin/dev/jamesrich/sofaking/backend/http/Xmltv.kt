@@ -36,8 +36,8 @@ private val PLEX_KINDS = listOf(XMLTV_MOVIE, "Sports", "News", "Children", "Seri
 internal fun xmltvProgram(channelId: String, program: GuideProgram, group: String?): String = buildString {
     val lang = program.language?.let { " lang=\"${xml(it)}\"" }.orEmpty()
     append(
-        "<programme start=\"${xmltvTime(program.startsAt)}\" stop=\"${xmltvTime(program.endsAt)}\" " +
-            "channel=\"${xml(channelId)}\">",
+        """<programme start="${xmltvTime(program.startsAt)}" stop="${xmltvTime(program.endsAt)}" """ +
+            """channel="${xml(channelId)}">""",
     )
     append("<title$lang>${xml(program.title)}</title>")
     program.subTitle?.let { append("<sub-title$lang>${xml(it)}</sub-title>") }

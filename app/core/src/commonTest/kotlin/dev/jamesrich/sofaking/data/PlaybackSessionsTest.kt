@@ -144,7 +144,7 @@ class PlaybackSessionsTest {
         val held = sessions.current.value!!
         assertEquals(PlaybackIntent.WATCH, held.intent)
         assertEquals(preview.url, held.url)
-        assertEquals(listOf("PATCH /api/v1/playback-sessions/s1 {\"intent\":\"watch\"}"), fake.requestsOfKind("PATCH"))
+        assertEquals(listOf("""PATCH /api/v1/playback-sessions/s1 {"intent":"watch"}"""), fake.requestsOfKind("PATCH"))
         assertEquals(1, fake.requestsOfKind("POST").size)
         assertEquals("watch", fake.sessions["s1"]!!.intent)
     }

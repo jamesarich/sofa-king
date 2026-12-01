@@ -11,8 +11,8 @@ class AdDateRangeTest {
     @Test fun `a range reads back from its tag`() {
         val tag = AdDateRange.tag("sofa-ad-12", start, durationMs = 144_611)
         assertEquals(
-            "#EXT-X-DATERANGE:ID=\"sofa-ad-12\",CLASS=\"dev.jamesrich.sofaking.ad\"," +
-                "START-DATE=\"2026-11-04T12:00:00.000Z\",DURATION=144.611",
+            """#EXT-X-DATERANGE:ID="sofa-ad-12",CLASS="dev.jamesrich.sofaking.ad",""" +
+                """START-DATE="2026-11-04T12:00:00.000Z",DURATION=144.611""",
             tag,
         )
         assertEquals(AdDateRange("sofa-ad-12", start, durationMs = 144_611), AdDateRange.parse(tag))
@@ -33,9 +33,9 @@ class AdDateRangeTest {
 
     @Test fun `other tags, other classes and broken ranges are not ranges`() {
         assertNull(AdDateRange.parse("#EXT-X-SOFA-AD:FIRST=1,LAST=2"))
-        assertNull(AdDateRange.parse("#EXT-X-DATERANGE:ID=\"a\",CLASS=\"com.example.other\",START-DATE=\"$start\""))
-        assertNull(AdDateRange.parse("#EXT-X-DATERANGE:ID=\"a\",START-DATE=\"$start\""))
-        assertNull(AdDateRange.parse("#EXT-X-DATERANGE:CLASS=\"dev.jamesrich.sofaking.ad\",START-DATE=\"$start\""))
-        assertNull(AdDateRange.parse("#EXT-X-DATERANGE:ID=\"a\",CLASS=\"dev.jamesrich.sofaking.ad\""))
+        assertNull(AdDateRange.parse("""#EXT-X-DATERANGE:ID="a",CLASS="com.example.other",START-DATE="$start""""))
+        assertNull(AdDateRange.parse("""#EXT-X-DATERANGE:ID="a",START-DATE="$start""""))
+        assertNull(AdDateRange.parse("""#EXT-X-DATERANGE:CLASS="dev.jamesrich.sofaking.ad",START-DATE="$start""""))
+        assertNull(AdDateRange.parse("""#EXT-X-DATERANGE:ID="a",CLASS="dev.jamesrich.sofaking.ad""""))
     }
 }

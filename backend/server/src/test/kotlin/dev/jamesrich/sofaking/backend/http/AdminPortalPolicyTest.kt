@@ -245,7 +245,7 @@ class AdminPortalPolicyTest : AdminPortalCase() {
             assertEquals(before, Files.readString(policyFile), "nothing is saved on a stale revision")
             val current = runtime.policy.document().revision
             assertTrue(
-                body.contains("name=\"revision\" value=\"$current\""),
+                body.contains("""name="revision" value="$current""""),
                 "the confirm step carries the current revision",
             )
             val saved = browser.post(

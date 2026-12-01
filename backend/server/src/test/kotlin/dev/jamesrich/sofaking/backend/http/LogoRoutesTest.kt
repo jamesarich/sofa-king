@@ -84,7 +84,7 @@ class LogoRoutesTest {
         val playlist = client.get("/output/playlist.m3u?token=$output").bodyAsText()
         assertTrue(
             playlist.contains(
-                " tvg-logo=\"$base$logoPath\" group-title=\"News\" tvc-guide-art=\"$base$logoPath\",Logo Station",
+                """ tvg-logo="$base$logoPath" group-title="News" tvc-guide-art="$base$logoPath",Logo Station""",
             ),
             playlist,
         )
@@ -140,7 +140,7 @@ class LogoRoutesTest {
         assertEquals(HttpStatusCode.OK, client.get("/output/playlist.m3u?token=$output").status)
         // The admin view keeps the source URL the household edits.
         val admin = client.get("/api/v1/admin/lineup/$entry") { bearerAuth(token) }.bodyAsText()
-        assertTrue(admin.contains("\"logo\":\"$decoyUrl\""), admin)
+        assertTrue(admin.contains(""""logo":"$decoyUrl""""), admin)
     }
 
     /** The server over the fixture's feed and its logo feed, adopted, once the import has fetched the logo. */

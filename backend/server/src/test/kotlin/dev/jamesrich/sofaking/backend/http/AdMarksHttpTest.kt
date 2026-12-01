@@ -51,7 +51,7 @@ class AdMarksHttpTest {
             server.executor = executor
             server.createContext("/") { exchange ->
                 val text = when (exchange.requestURI.path) {
-                    "/feed.m3u" -> "#EXTM3U\n#EXTINF:-1 tvg-id=\"ads\" tvg-chno=\"1\",Ads\n$base/live.m3u8\n"
+                    "/feed.m3u" -> "#EXTM3U\n" + """#EXTINF:-1 tvg-id="ads" tvg-chno="1",Ads""" + "\n$base/live.m3u8\n"
                     "/live.m3u8" -> playlist()
                     else -> null
                 }

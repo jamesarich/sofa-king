@@ -184,7 +184,7 @@ internal fun GuideProgram.toWire(entryId: String): Program {
 /** The counts from 0 an `xmltv_ns` episode number may hold. */
 private val XMLTV_NS_NUMBERS = 0..99_999
 
-private val ONSCREEN_SEASON_EPISODE = Regex("[Ss](\\d{1,4})\\s*[Ee](\\d{1,5})")
+private val ONSCREEN_SEASON_EPISODE = Regex("""[Ss](\d{1,4})\s*[Ee](\d{1,5})""")
 
 /** One-based season and episode numbers; either may be unknown. */
 data class SeasonEpisode(val season: Int?, val episode: Int?)

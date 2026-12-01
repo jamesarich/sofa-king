@@ -73,19 +73,19 @@ class ProviderManifestsTest {
     }
 
     @Test fun `an unknown op, an unknown name and a literal credential fail validation`() {
-        assertContains(parseFails(cw.replace("\"op\": \"http\"", "\"op\": \"bogus\"")), "unknown op bogus")
+        assertContains(parseFails(cw.replace(""""op": "http"""", """"op": "bogus"""")), "unknown op bogus")
         assertContains(parseFails(cw.replace("\${page}", "\${nope}")), "nope")
-        val decoded = cw.replace("\"items\": \"channels\"", "\"items\": \"channels\", \"decode\": [\"bogus\"]")
+        val decoded = cw.replace(""""items": "channels"""", """"items": "channels", "decode": ["bogus"]""")
         assertContains(parseFails(decoded), "unknown decode step")
         assertContains(
-            parseFails(cw.replace("\"Accept\": \"application/json\"", "\"Authorization\": \"Bearer abc\"")),
+            parseFails(cw.replace(""""Accept": "application/json"""", """"Authorization": "Bearer abc"""")),
             "never a literal value",
         )
-        assertContains(parseFails(cw.replace("\"service\": \"cw\"", "\"service\": \"other\"")), "file name")
+        assertContains(parseFails(cw.replace(""""service": "cw"""", """"service": "other"""")), "file name")
         assertContains(
-            parseFails(cw.replace("\"from\": \"feed\"", "\"from\": \"missing\"")),
+            parseFails(cw.replace(""""from": "feed"""", """"from": "missing"""")),
             "no request named missing",
         )
-        assertContains(parseFails(cw.replace("\"as\": \"epochSeconds\"", "\"as\": \"weeks\"")), "unknown as weeks")
+        assertContains(parseFails(cw.replace(""""as": "epochSeconds"""", """"as": "weeks"""")), "unknown as weeks")
     }
 }

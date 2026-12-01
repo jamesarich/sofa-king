@@ -83,7 +83,7 @@ class BallySportsClient(private val context: ProviderContext) : ProviderClient {
         private val CDN = Regex("""https://[a-z0-9]+\.channels\.ballys\.tv/.+""")
         private val PUSH = Regex("""self\.__next_f\.push\((\[.*?])\)""", RegexOption.DOT_MATCHES_ALL)
         private val CHUNK_KEYS = listOf("channelData", "epgData", "epgItems")
-        private val DATE = Regex("\"\\\$D([^\"]+)\"")
+        private val DATE = Regex(""""\${'$'}D([^"]+)"""")
 
         /**
          * The `channelData` and `epgData` (or `epgItems`) arrays from the page's RSC chunks;

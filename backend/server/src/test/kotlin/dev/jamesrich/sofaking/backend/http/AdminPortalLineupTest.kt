@@ -144,7 +144,7 @@ class AdminPortalLineupTest : AdminPortalCase() {
             assertEquals("/admin/lineup?q=twin", saved.headers[HttpHeaders.Location])
             val list = browser.get("/admin/lineup?q=twin").bodyAsText()
             assertTrue(list.contains("role=\"status\">Saved Twin Sports West."), "the save is confirmed once")
-            assertTrue(list.contains("<tr class=\"flash\" id=\"row-${twin.id}\""), "the saved row is marked")
+            assertTrue(list.contains("""<tr class="flash" id="row-${twin.id}""""), "the saved row is marked")
             assertFalse(
                 browser.get("/admin/lineup?q=twin").bodyAsText().contains("Saved Twin Sports West."),
                 "the notice shows once",
@@ -205,7 +205,7 @@ class AdminPortalLineupTest : AdminPortalCase() {
                 browser.signIn()
                 val plain = browser.get("/admin/lineup").bodyAsText()
                 assertTrue(plain.contains("<caption class=\"sr\">Channels</caption>"), "every table has a caption")
-                assertTrue(plain.contains("<th class=\"num\" scope=\"col\">"), "headers carry their scope")
+                assertTrue(plain.contains("""<th class="num" scope="col">"""), "headers carry their scope")
                 assertTrue(plain.contains("class=\"tint-bad\""), "an on-air station with no healthy source is tinted")
                 assertTrue(
                     plain.contains("No healthy source: no source has passed a probe yet"),
@@ -361,7 +361,7 @@ class AdminPortalLineupTest : AdminPortalCase() {
                 dialog,
             )
             assertTrue(
-                dialog.contains("value=\"${ids[0]}\" form=\"bulk\" aria-label=\"Select Twin Sports\" checked"),
+                dialog.contains("""value="${ids[0]}" form="bulk" aria-label="Select Twin Sports" checked"""),
                 "the selection is kept while the edit waits",
             )
             assertTrue(

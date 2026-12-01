@@ -89,10 +89,10 @@ internal val crashJson = Json {
 /** The scrubbing and bounding of a crash report, as plain functions. */
 internal object CrashScrub {
     private val url = Regex("[A-Za-z][A-Za-z0-9+.-]*://\\S*")
-    private val bearer = Regex("\\bbearer\\s+\\S+", RegexOption.IGNORE_CASE)
-    private val email = Regex("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+")
-    private val ipv4 = Regex("\\b\\d{1,3}(\\.\\d{1,3}){3}(:\\d+)?\\b")
-    private val quoted = Regex("\"[^\"]*\"")
+    private val bearer = Regex("""\bbearer\s+\S+""", RegexOption.IGNORE_CASE)
+    private val email = Regex("""[\w.+-]+@[\w-]+(\.[\w-]+)+""")
+    private val ipv4 = Regex("""\b\d{1,3}(\.\d{1,3}){3}(:\d+)?\b""")
+    private val quoted = Regex(""""[^"]*"""")
     private val run = Regex("[A-Za-z0-9_+/=-]{16,}")
     private val hex = Regex("[0-9a-fA-F]+")
     private val whitespace = Regex("\\s+")

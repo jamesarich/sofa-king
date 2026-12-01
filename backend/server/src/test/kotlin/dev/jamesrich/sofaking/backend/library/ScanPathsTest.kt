@@ -28,7 +28,7 @@ class ScanPathsTest {
         assertEquals(Path.of("/media/tv"), localPath("/tv", mappings))
         assertEquals(
             Path.of("/media/movies/Alien (1979)/Alien.mkv"),
-            localPath("D:\\Movies\\Alien (1979)\\Alien.mkv", mappings),
+            localPath("""D:\Movies\Alien (1979)\Alien.mkv""", mappings),
         )
         assertEquals(Path.of("/tvshows/Show"), localPath("/tvshows/Show", mappings), "not under /tv")
         assertNull(localPath("relative/Show", mappings))

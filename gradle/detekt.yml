@@ -27,6 +27,10 @@ style:
   ReturnCount:
     # A guard clause (`?: return`, `if (...) return` at the top) is the idiomatic Kotlin early exit, not extra exits.
     excludeGuardClauses: true
+  StringShouldBeRawString:
+    # A line break or a tab in a one-line string (a fixture, a split pattern) has no raw form on one line, so only the
+    # quotes and backslashes count: those read better in a raw string, for a regex or for JSON.
+    ignoredCharacters: ['\n', '\t']
   ThrowsCount:
     excludeGuardClauses: true
   UnusedPrivateFunction:

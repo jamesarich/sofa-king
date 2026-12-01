@@ -95,7 +95,7 @@ class LiveTvTest {
         assertFalse(master.contains(fixture.base))
         val variant = master.lineSequence().first { it.startsWith("/media/") }
         val playlist = client.get(variant).bodyAsText()
-        val keyPath = Regex("URI=\"([^\"]+)\"").find(playlist)!!.groupValues[1]
+        val keyPath = Regex("""URI="([^"]+)"""").find(playlist)!!.groupValues[1]
         assertEquals("0123456789abcdef", client.get(keyPath).bodyAsText())
         val segment = playlist.lineSequence().first { it.startsWith("/media/") }
         val range = client.get(segment) { header(HttpHeaders.Range, "bytes=0-3") }

@@ -109,10 +109,10 @@ class LineupPolicyTest {
         has("providers[1]: unknown provider nowhere")
         has("groups.patterns[0]: needs name or rawGroup")
         has("groups.patterns[1].rawGroup: invalid pattern")
-        has("\"a\" -> \"b\" chains through another alias")
+        has(""""a" -> "b" chains through another alias""")
         has("\"x\" aliases itself")
-        has("\"the grio\" is not a normalized name (it normalizes to \"grio\")")
-        has("stations[\"b\"]: key is an alias of \"c\"")
+        has(""""the grio" is not a normalized name (it normalizes to "grio")""")
+        has("""stations["b"]: key is an alias of "c"""")
         has("number 5 is claimed by one, two")
         has("id 8a0f6f43-2e3e-4c2e-9c4f-111111111111 is claimed by one, two")
         has("stations[\"three\"]: id must be a UUID")
@@ -132,7 +132,7 @@ class LineupPolicyTest {
         val v2 = LineupPolicy(names = PolicyNames(aliases = mapOf("espn 8" to "espn8x")))
         assertTrue(
             validatePolicy(v2, providers).any {
-                "\"espn 8\" is not a normalized name (it normalizes to \"espn8\")" in
+                """"espn 8" is not a normalized name (it normalizes to "espn8")""" in
                     it
             },
         )

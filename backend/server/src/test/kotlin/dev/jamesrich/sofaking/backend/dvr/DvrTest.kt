@@ -59,11 +59,11 @@ class DvrTest {
     /** An XMLTV guide for the fixture's live channel with one short program per [programs] entry. */
     private fun guideServer(programs: List<Triple<String, Instant, Instant>>): HttpServer {
         val body = buildString {
-            append("<?xml version=\"1.0\"?><tv><channel id=\"live\"><display-name>Live</display-name></channel>")
+            append("""<?xml version="1.0"?><tv><channel id="live"><display-name>Live</display-name></channel>""")
             for ((title, start, end) in programs) {
                 append(
-                    "<programme channel=\"live\" start=\"${xmltvTime.format(start)}\" " +
-                        "stop=\"${xmltvTime.format(end)}\"><title>$title</title></programme>",
+                    """<programme channel="live" start="${xmltvTime.format(start)}" """ +
+                        """stop="${xmltvTime.format(end)}"><title>$title</title></programme>""",
                 )
             }
             append("</tv>")

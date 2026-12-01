@@ -320,7 +320,7 @@ class Recorder internal constructor(
         // Segment URLs can carry tokens, so the lines go through the same redaction as other FFmpeg output.
         if (tail.isNotEmpty()) {
             log.info(
-                "recording ffmpeg file=\"{}\" last=\"{}\"",
+                """recording ffmpeg file="{}" last="{}"""",
                 file.fileName,
                 redactedMessage(tail),
             )

@@ -7,7 +7,7 @@ import java.text.Normalizer
 val NAME_VERSIONS: Set<Int> = setOf(1, 2)
 
 private val combiningMarks = Regex("\\p{Mn}+")
-private val separators = Regex("[^\\p{L}\\p{Nd}\\p{Mc}]+")
+private val separators = Regex("""[^\p{L}\p{Nd}\p{Mc}]+""")
 
 /**
  * The version 1 normalization: NFKD without combining marks, lowercase, `&` and `+` spelled out, separators collapsed

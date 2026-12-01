@@ -163,15 +163,15 @@ class LoopbackRelayTest {
          */
         private fun feedText(): String = buildString {
             append("#EXTM3U\n")
-            append("#EXTINF:-1 tvg-id=\"live\" tvg-chno=\"1\",Live\n$base/live.m3u8\n")
-            append("#EXTINF:-1 tvg-id=\"vod\" tvg-chno=\"2\",VOD\n$base/vod.m3u8\n")
-            append("#EXTINF:-1 tvg-id=\"ts\" tvg-chno=\"3\",TS\n$base/stream.ts\n")
-            append("#EXTINF:-1 tvg-id=\"missing\" tvg-chno=\"4\",Missing\n$base/missing.m3u8\n")
+            append("""#EXTINF:-1 tvg-id="live" tvg-chno="1",Live""" + "\n$base/live.m3u8\n")
+            append("""#EXTINF:-1 tvg-id="vod" tvg-chno="2",VOD""" + "\n$base/vod.m3u8\n")
+            append("""#EXTINF:-1 tvg-id="ts" tvg-chno="3",TS""" + "\n$base/stream.ts\n")
+            append("""#EXTINF:-1 tvg-id="missing" tvg-chno="4",Missing""" + "\n$base/missing.m3u8\n")
             for ((index, name) in shapes(
                 targets.keys,
             ).withIndex()) {
                 append(
-                    "#EXTINF:-1 tvg-id=\"$name\" tvg-chno=\"${10 + index}\",$name\n$base/$name.m3u8\n",
+                    """#EXTINF:-1 tvg-id="$name" tvg-chno="${10 + index}",$name""" + "\n$base/$name.m3u8\n",
                 )
             }
         }
@@ -237,7 +237,14 @@ class LoopbackRelayTest {
     private suspend fun stack(dir: Path, upstream: Upstream, allowLoopback: Boolean): Stack {
         val arguments = dir.resolve("ffmpeg-arguments.txt")
         val ffmpeg = dir.resolve("ffmpeg").also {
-            Files.writeString(it, "#!/bin/sh\nprintf '%s\\n' \"\$@\" >> '$arguments'\nexec ffmpeg \"\$@\"\n")
+            Files.writeString(
+                it,
+                listOf(
+                    "#!/bin/sh",
+                    """printf '%s\n' "${'$'}@" >> '$arguments'""",
+                    """exec ffmpeg "${'$'}@"""",
+                ).joinToString("\n", postfix = "\n"),
+            )
             it.toFile().setExecutable(true)
         }
         val sources = dir.resolve("sources.json")
@@ -608,7 +615,7 @@ class LoopbackRelayTest {
         const val USER_AGENT = "SofaTest/1"
         const val PROVIDER_SECRET = "provider-key-not-for-ffmpeg"
         const val MPEGURL = "application/vnd.apple.mpegurl"
-        val RELAY_INPUT = Regex("http://127\\.0\\.0\\.1:\\d+/relay/[0-9a-f-]{36}/[0-9a-f-]{36}\\.(m3u8|ts)")
+        val RELAY_INPUT = Regex("""http://127\.0\.0\.1:\d+/relay/[0-9a-f-]{36}/[0-9a-f-]{36}\.(m3u8|ts)""")
         val SHAPED = Regex("/(redirect|variant|segments|key)-(\\w+)\\.m3u8")
         val SEGMENT_LINE = Regex("(?m)^seg\\d+\\.ts$")
         val SEGMENT_PATH = Regex("/seg\\d+\\.ts")

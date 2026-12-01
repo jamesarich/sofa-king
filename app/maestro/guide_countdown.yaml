@@ -16,8 +16,13 @@ name: Countdown before the guide opens a channel
     visible:
       id: "guide"
     timeout: 30000
-# Back left the guide on the channel it came from, which the rest does not reopen; the next channel rests anew.
-- pressKey: Remote Dpad Down
+# The flow before leaves focus in the header or on a chip, and Back from a player leaves it on the channel it came from,
+# which the rest does not reopen. Down three times lands on a program in either case, and a channel focused anew rests
+# anew.
+- repeat:
+    times: 3
+    commands:
+      - pressKey: Remote Dpad Down
 - extendedWaitUntil:
     visible: "Full screen in [1-3]"
     timeout: 25000

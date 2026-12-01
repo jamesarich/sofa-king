@@ -96,7 +96,7 @@ class RelayTest {
                         playlist.contains("#EXT-X-KEY:METHOD=AES-128,URI=\"/media/sessions/"),
                     playlist,
                 )
-                val key = client.get(Regex("URI=\"([^\"]+)\"").find(playlist)!!.groupValues[1]) {
+                val key = client.get(Regex("""URI="([^"]+)"""").find(playlist)!!.groupValues[1]) {
                     header(HttpHeaders.Range, "bytes=0-")
                 }
                 assertEquals(HttpStatusCode.OK, key.status)

@@ -55,7 +55,7 @@ class BallySportsClientTest {
 
     @Test fun `a page without the payload fails the import instead of emptying it`() {
         val (channels, epg) = BallySportsClient.parse(
-            "<html><script>self.__next_f.push([1,\"1a:{\\\"other\\\":[1,2]}\"])</script></html>",
+            """<html><script>self.__next_f.push([1,"1a:{\"other\":[1,2]}"])</script></html>""",
         )
         assertTrue(channels.isEmpty() && epg.isEmpty())
     }

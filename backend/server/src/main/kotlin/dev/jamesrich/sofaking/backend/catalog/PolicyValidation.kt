@@ -122,11 +122,11 @@ private fun nameErrors(policy: LineupPolicy): List<String> = buildList {
         if (from == to) {
             add("names.aliases: \"$from\" aliases itself")
         } else if (to in aliases) {
-            add("names.aliases: \"$from\" -> \"$to\" chains through another alias")
+            add("""names.aliases: "$from" -> "$to" chains through another alias""")
         }
         val normalized = normalizedName(from, policy.names.version)
         if (normalized != from) {
-            add("names.aliases: \"$from\" is not a normalized name (it normalizes to \"$normalized\")")
+            add("""names.aliases: "$from" is not a normalized name (it normalizes to "$normalized")""")
         }
     }
     val learned = policy.names.learned
@@ -134,7 +134,7 @@ private fun nameErrors(policy: LineupPolicy): List<String> = buildList {
         if (from == to) {
             add("names.learned: \"$from\" aliases itself")
         } else if (to in learned) {
-            add("names.learned: \"$from\" -> \"$to\" chains through another learned alias")
+            add("""names.learned: "$from" -> "$to" chains through another learned alias""")
         }
     }
     policy.names.never.forEachIndexed { index, pair ->

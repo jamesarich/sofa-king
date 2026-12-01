@@ -10,10 +10,10 @@ private const val MIN_HEX_RUN = 16
 private const val MIN_TOKEN_RUN = 24
 
 private val url = Regex("[A-Za-z][A-Za-z0-9+.-]*://\\S*")
-private val bearer = Regex("(?i)\\bbearer\\s+\\S+")
-private val email = Regex("[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+")
-private val ipv4 = Regex("\\b\\d{1,3}(\\.\\d{1,3}){3}(:\\d+)?\\b")
-private val quoted = Regex("\"[^\"]*\"")
+private val bearer = Regex("""(?i)\bbearer\s+\S+""")
+private val email = Regex("""[\w.+-]+@[\w-]+(\.[\w-]+)+""")
+private val ipv4 = Regex("""\b\d{1,3}(\.\d{1,3}){3}(:\d+)?\b""")
+private val quoted = Regex(""""[^"]*"""")
 private val run = Regex("[A-Za-z0-9_+/=-]{$MIN_HEX_RUN,}")
 private val hex = Regex("[0-9a-fA-F]+")
 private val whitespace = Regex("\\s+")

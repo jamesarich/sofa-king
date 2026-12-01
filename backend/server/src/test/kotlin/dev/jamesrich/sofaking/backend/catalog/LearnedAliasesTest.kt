@@ -237,7 +237,7 @@ class LearnedAliasesTest {
                 LineupPolicy(names = PolicyNames(learned = mapOf("a" to "b", "b" to "c"), never = listOf(listOf("a")))),
                 emptySet(),
             )
-        assertTrue(errors.any { "\"a\" -> \"b\" chains through another learned alias" in it }, "$errors")
+        assertTrue(errors.any { """"a" -> "b" chains through another learned alias""" in it }, "$errors")
         assertTrue(errors.any { "names.never[0]: must be two different keys" in it })
         assertTrue(
             validatePolicy(

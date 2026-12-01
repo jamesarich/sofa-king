@@ -54,7 +54,7 @@ internal class EnvironmentReader(private val values: Map<String, String>) {
         values[def.name].orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
 }
 
-private val RESTREAM_ORIGIN = Regex("[a-z0-9.\\-\\[\\]:]+")
+private val RESTREAM_ORIGIN = Regex("""[a-z0-9.\-\[\]:]+""")
 
 internal fun restreamOrigins(env: EnvironmentReader): Set<String> {
     val origins = env.list(Settings.RESTREAM_ORIGINS).map { it.lowercase() }.toSet()

@@ -95,7 +95,7 @@ class HdhrTest {
         val description = client.get("/device.xml")
         assertTrue(description.headers[HttpHeaders.ContentType]!!.startsWith("application/xml"))
         val xml = description.bodyAsText()
-        assertTrue(xml.startsWith("<?xml version=\"1.0\" encoding=\"utf-8\"?>"))
+        assertTrue(xml.startsWith("""<?xml version="1.0" encoding="utf-8"?>"""))
         for (expected in listOf(
             "<URLBase>$base</URLBase>",
             "<friendlyName>Den TV</friendlyName>",

@@ -262,8 +262,8 @@ class LibraryCatalogTest {
             "Heat (1995)/Heat (1995).nfo",
             "<movie><title>Heat</title><genre>Crime</genre><plot>A heist.</plot><actor><name>Al Pacino</name>" +
                 "<role>Vincent Hanna</role></actor><actor><name>Val Kilmer</name></actor>" +
-                "<ratings><rating name=\"imdb\" max=\"10\"><value>7.5</value><votes>700000</votes></rating>" +
-                "<rating name=\"metacritic\" max=\"100\"><value>76</value></rating></ratings></movie>",
+                """<ratings><rating name="imdb" max="10"><value>7.5</value><votes>700000</votes></rating>""" +
+                """<rating name="metacritic" max="100"><value>76</value></rating></ratings></movie>""",
         )
         Files.write(movies.resolve("Heat (1995)/poster.jpg"), jpeg)
         val library = s.service.create("Movies", LibraryKind.MOVIES, movies.toString())

@@ -35,8 +35,8 @@ class OnLaterApiTest {
     /** One XMLTV program [hours] from now, an hour long, with [inner] elements after its title. */
     private fun program(start: Instant, hours: Long, title: String, inner: String = ""): String {
         val from = start.plusSeconds(hours * 3600)
-        return "<programme channel=\"live\" start=\"${xmltvTime.format(from)}\" " +
-            "stop=\"${xmltvTime.format(from.plusSeconds(3600))}\"><title>$title</title>$inner</programme>"
+        return """<programme channel="live" start="${xmltvTime.format(from)}" """ +
+            """stop="${xmltvTime.format(from.plusSeconds(3600))}"><title>$title</title>$inner</programme>"""
     }
 
     /** The live fixture channel with a guide of movies, sports, kids' programs and a premiere, behind the token. */
@@ -58,7 +58,7 @@ class OnLaterApiTest {
             program(start, 30, "Tomorrow Movie", "<category>Movies</category>"),
         )
         val body = (
-            "<?xml version=\"1.0\"?><tv><channel id=\"live\"><display-name>Live</display-name></channel>" +
+            """<?xml version="1.0"?><tv><channel id="live"><display-name>Live</display-name></channel>""" +
                 programs.joinToString("") + "</tv>"
             ).toByteArray()
         val guide = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {

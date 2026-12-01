@@ -44,7 +44,7 @@ internal class RuleMatcher(rule: StoredRule) {
 
 /** [text] as a whole word or phrase, ignoring case: not inside a longer word. */
 private fun wordPattern(text: String): Regex =
-    Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(text.trim()) + "(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+    Regex("""(?<![\p{L}\p{N}])""" + Regex.escape(text.trim()) + """(?![\p{L}\p{N}])""", RegexOption.IGNORE_CASE)
 
 /**
  * The match a new rule titled [title] stores for [requested]: none or `title` matches the title; a team's rule

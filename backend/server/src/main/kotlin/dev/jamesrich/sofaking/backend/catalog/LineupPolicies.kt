@@ -41,7 +41,7 @@ fun loadPolicy(path: Path, providerIds: Set<String>): LoadedPolicy {
 }
 
 /** The station number grammar provider numbers must follow to be kept. */
-internal val STATION_NUMBER = Regex("\\d{1,9}(\\.\\d{1,4})?")
+internal val STATION_NUMBER = Regex("""\d{1,9}(\.\d{1,4})?""")
 
 /** [number] without leading zeros in its integer part, so `0015` and `15` collide; other values unchanged. */
 internal fun canonicalNumber(number: String): String {

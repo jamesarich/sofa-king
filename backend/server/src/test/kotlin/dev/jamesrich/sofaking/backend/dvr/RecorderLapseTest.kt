@@ -185,7 +185,10 @@ class RecorderLapseTest {
         val path = exchange.requestURI.path
         val body = when {
             path == "/feed.m3u" ->
-                "#EXTM3U\n#EXTINF:-1 tvg-id=\"pluto\" tvg-chno=\"1\",Pluto\nhttp://127.0.0.1:$port/live.m3u8\n"
+                (
+                    "#EXTM3U\n" + """#EXTINF:-1 tvg-id="pluto" tvg-chno="1",Pluto""" +
+                        "\nhttp://127.0.0.1:$port/live.m3u8\n"
+                    )
                     .toByteArray()
 
             path == "/live.m3u8" && parts.isNotEmpty() -> MASTER.toByteArray().also { pluto.opened() }
@@ -264,7 +267,7 @@ class RecorderLapseTest {
 
         /** The picture and the sound as separate playlists, as Pluto lists its audio renditions. */
         const val MASTER = "#EXTM3U\n" +
-            "#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"a\",NAME=\"en\",DEFAULT=YES,AUTOSELECT=YES,URI=\"audio.m3u8\"\n" +
-            "#EXT-X-STREAM-INF:BANDWIDTH=1000000,AUDIO=\"a\"\nvideo.m3u8\n"
+            """#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="en",DEFAULT=YES,AUTOSELECT=YES,URI="audio.m3u8"""" + "\n" +
+            """#EXT-X-STREAM-INF:BANDWIDTH=1000000,AUDIO="a"""" + "\nvideo.m3u8\n"
     }
 }

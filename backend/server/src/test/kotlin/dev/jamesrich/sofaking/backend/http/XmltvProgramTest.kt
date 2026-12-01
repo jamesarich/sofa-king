@@ -15,7 +15,7 @@ import kotlin.test.assertTrue
 class XmltvProgramTest {
     private val start = Instant.parse("2026-10-10T13:00:00Z")
     private val end = Instant.parse("2026-10-10T14:00:00Z")
-    private val head = "<programme start=\"20261010130000 +0000\" stop=\"20261010140000 +0000\" channel=\"c\">"
+    private val head = """<programme start="20261010130000 +0000" stop="20261010140000 +0000" channel="c">"""
 
     @Test fun `a program with its own numbering emits every system and no synthesized air date`() {
         val program = GuideProgram(
@@ -31,14 +31,14 @@ class XmltvProgramTest {
         )
         assertEquals(
             head +
-                "<title lang=\"en\">Show &lt;1&gt;</title><sub-title lang=\"en\">The " +
-                "&quot;One&quot;</sub-title><desc lang=\"en\">Plot &amp; more</desc>" +
-                "<date>2020</date><category lang=\"en\">Series</category><category lang=\"en\">Comedy</category>" +
-                "<icon src=\"https://img.test/a.jpg?w=1&amp;h=2\"/>" +
-                "<episode-num system=\"xmltv_ns\">1.4.</episode-num><episode-num " +
-                "system=\"dd_progid\">EP01234567.0005</episode-num>" +
-                "<previously-shown start=\"20200101000000 +0000\"/><new/><rating " +
-                "system=\"VCHIP\"><value>TV-14</value></rating></programme>\n",
+                """<title lang="en">Show &lt;1&gt;</title><sub-title lang="en">The """ +
+                """&quot;One&quot;</sub-title><desc lang="en">Plot &amp; more</desc>""" +
+                """<date>2020</date><category lang="en">Series</category><category lang="en">Comedy</category>""" +
+                """<icon src="https://img.test/a.jpg?w=1&amp;h=2"/>""" +
+                """<episode-num system="xmltv_ns">1.4.</episode-num><episode-num """ +
+                """system="dd_progid">EP01234567.0005</episode-num>""" +
+                """<previously-shown start="20200101000000 +0000"/><new/><rating """ +
+                """system="VCHIP"><value>TV-14</value></rating></programme>""" + "\n",
             xmltvProgram("c", program, "Kids & Family"),
         )
     }
@@ -46,15 +46,15 @@ class XmltvProgramTest {
     @Test fun `a program without numbering keeps the group categories and the synthesized air date`() {
         assertEquals(
             head +
-                "<title>Morning</title><category lang=\"en\">News</category><episode-num " +
-                "system=\"original-air-date\">2026-10-10 13:00:00</episode-num></programme>\n",
+                """<title>Morning</title><category lang="en">News</category><episode-num """ +
+                """system="original-air-date">2026-10-10 13:00:00</episode-num></programme>""" + "\n",
             xmltvProgram("c", GuideProgram("x", start, end, "Morning"), "News"),
         )
         assertEquals(
             head +
-                "<title>Morning</title><category lang=\"en\">Series</category><category lang=\"en\">Comedy " +
+                """<title>Morning</title><category lang="en">Series</category><category lang="en">Comedy """ +
                 "TV</category>" +
-                "<episode-num system=\"original-air-date\">2026-10-10 13:00:00</episode-num></programme>\n",
+                """<episode-num system="original-air-date">2026-10-10 13:00:00</episode-num></programme>""" + "\n",
             xmltvProgram("c", GuideProgram("x", start, end, "Morning"), "Comedy TV"),
         )
     }
@@ -63,8 +63,8 @@ class XmltvProgramTest {
         val byGroup = xmltvProgram("c", GuideProgram("x", start, end, "Film"), "Movies")
         assertEquals(
             head +
-                "<title>Film</title><category lang=\"en\">Movie</category><category " +
-                "lang=\"en\">Movies</category></programme>\n",
+                """<title>Film</title><category lang="en">Movie</category><category """ +
+                """lang="en">Movies</category></programme>""" + "\n",
             byGroup,
         )
         val bySource =

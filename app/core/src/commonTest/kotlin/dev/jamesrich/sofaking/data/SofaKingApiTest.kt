@@ -206,7 +206,7 @@ class SofaKingApiTest {
 
         val request = http.requests.single()
         assertEquals(
-            "POST /api/v1/pair {\"code\":\"123456\",\"clientId\":\"c1\",\"name\":\"Den\",\"platform\":\"android-tv\"}",
+            """POST /api/v1/pair {"code":"123456","clientId":"c1","name":"Den","platform":"android-tv"}""",
             request.toString(),
         )
         assertNull(request.headers["Authorization"])
@@ -234,7 +234,7 @@ class SofaKingApiTest {
             ViewerPreferencesDto(hidden = listOf("h"), name = "Den", platform = "desktop"),
         )
         assertEquals(
-            "PUT /api/v1/preferences/c1 {\"hidden\":[\"h\"],\"name\":\"Den\",\"platform\":\"desktop\"}",
+            """PUT /api/v1/preferences/c1 {"hidden":["h"],"name":"Den","platform":"desktop"}""",
             http.requests.last().toString(),
         )
         assertEquals("2026-10-16T00:00:00Z", saved.updatedAt)

@@ -121,16 +121,16 @@ class OutputTest {
         val body = playlist.bodyAsText()
         val lines = body.lines()
         assertEquals(
-            "#EXTM3U url-tvg=\"$base/output/guide.xml?token=$output\" " +
-                "x-tvg-url=\"$base/output/guide.xml?token=$output\"",
+            """#EXTM3U url-tvg="$base/output/guide.xml?token=$output" """ +
+                """x-tvg-url="$base/output/guide.xml?token=$output"""",
             lines[0],
         )
         assertEquals(
-            "#EXTINF:-1 tvg-id=\"${hls.id}\" tvg-chno=\"5\" tvg-name=\"Station\" group-title=\"News\",Station",
+            """#EXTINF:-1 tvg-id="${hls.id}" tvg-chno="5" tvg-name="Station" group-title="News",Station""",
             lines[1],
         )
         assertEquals("$base/output/stream/${hls.id}.m3u8?token=$output", lines[2])
-        assertEquals("#EXTINF:-1 tvg-id=\"${ts.id}\" tvg-chno=\"6\" tvg-name=\"TS Station\",TS Station", lines[3])
+        assertEquals("""#EXTINF:-1 tvg-id="${ts.id}" tvg-chno="6" tvg-name="TS Station",TS Station""", lines[3])
         assertEquals("$base/output/stream/${ts.id}.ts?token=$output", lines[4])
         assertFalse(body.contains(fixture.base))
     }
@@ -150,7 +150,7 @@ class OutputTest {
         assertEquals(HttpStatusCode.OK, guide.status)
         assertTrue(guide.headers[HttpHeaders.ContentType]!!.startsWith("application/xml"))
         val xml = guide.bodyAsText()
-        assertTrue(xml.startsWith("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<tv "))
+        assertTrue(xml.startsWith("""<?xml version="1.0" encoding="UTF-8"?>""" + "\n<tv "))
         assertTrue(
             xml.contains(
                 "<channel id=\"${hls.id}\"><display-name>Station</display-name>" +
@@ -165,19 +165,19 @@ class OutputTest {
         )
         assertTrue(
             xml.contains(
-                "<programme start=\"20261010130000 +0000\" stop=\"20261010140000 +0000\" " +
-                    "channel=\"${hls.id}\"><title>Morning</title>" +
-                    "<category lang=\"en\">News</category><episode-num " +
-                    "system=\"original-air-date\">2026-10-10 13:00:00</episode-num></programme>",
+                """<programme start="20261010130000 +0000" stop="20261010140000 +0000" """ +
+                    """channel="${hls.id}"><title>Morning</title>""" +
+                    """<category lang="en">News</category><episode-num """ +
+                    """system="original-air-date">2026-10-10 13:00:00</episode-num></programme>""",
             ),
         )
         assertFalse(xml.contains("Elsewhere"))
         assertTrue(
             xml.contains(
-                "<programme start=\"20261010100000 +0000\" stop=\"20261010110000 +0000\" " +
-                    "channel=\"${ts.id}\"><title>TS Station</title>" +
-                    "<category lang=\"en\">Series</category><episode-num " +
-                    "system=\"original-air-date\">2026-10-10 10:00:00</episode-num></programme>",
+                """<programme start="20261010100000 +0000" stop="20261010110000 +0000" """ +
+                    """channel="${ts.id}"><title>TS Station</title>""" +
+                    """<category lang="en">Series</category><episode-num """ +
+                    """system="original-air-date">2026-10-10 10:00:00</episode-num></programme>""",
             ),
             "a channel with no programs gets hourly placeholders",
         )
@@ -206,11 +206,11 @@ class OutputTest {
                 assertEquals(60, ids.size)
                 assertEquals(
                     ids,
-                    Regex("<channel id=\"([^\"]+)\">").findAll(xml).map {
+                    Regex("""<channel id="([^"]+)">""").findAll(xml).map {
                         it.groupValues[1]
                     }.toList(),
                 )
-                val programmes = Regex("<programme [^>]*channel=\"([^\"]+)\"><title>([^<]*)</title>")
+                val programmes = Regex("""<programme [^>]*channel="([^"]+)"><title>([^<]*)</title>""")
                     .findAll(xml).map { it.groupValues[1] to it.groupValues[2] }.toList()
                 assertEquals(ids, programmes.map { it.first }.distinct(), "programs follow the channel order")
                 val titles = programmes.groupBy({ it.first }, { it.second })
@@ -343,12 +343,12 @@ class OutputTest {
                     val xml = client.get("/output/guide.xml?token=$output&days=2").bodyAsText()
                     assertTrue(
                         xml.contains(
-                            "<programme start=\"20261010130000 +0000\" stop=\"20261010140000 +0000\" " +
-                                "channel=\"${hls.id}\"><title>Morning</title>" +
+                            """<programme start="20261010130000 +0000" stop="20261010140000 +0000" """ +
+                                """channel="${hls.id}"><title>Morning</title>""" +
                                 "<sub-title>Pilot &amp; Plans</sub-title><category>Sports</category>" +
-                                "<episode-num system=\"xmltv_ns\">1.4.</episode-num><episode-num " +
-                                "system=\"onscreen\">S02E05</episode-num>" +
-                                "<new/><rating system=\"VCHIP\"><value>TV-PG</value></rating></programme>",
+                                """<episode-num system="xmltv_ns">1.4.</episode-num><episode-num """ +
+                                """system="onscreen">S02E05</episode-num>""" +
+                                """<new/><rating system="VCHIP"><value>TV-PG</value></rating></programme>""",
                         ),
                         xml,
                     )

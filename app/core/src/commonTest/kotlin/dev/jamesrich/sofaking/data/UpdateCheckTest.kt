@@ -131,7 +131,7 @@ class UpdateCheckTest {
 
     @Test
     fun `an update carries the notes of the builds newer than the running one`() = runTest {
-        val body = release.replace("\"extra\":1", "\"extra\":1,\"body\":" + Json.encodeToString(notes))
+        val body = release.replace(""""extra":1""", """"extra":1,"body":""" + Json.encodeToString(notes))
         val latest = UpdateChecker(
             FakeHttp(this) {
                 respond(body, HttpStatusCode.OK)

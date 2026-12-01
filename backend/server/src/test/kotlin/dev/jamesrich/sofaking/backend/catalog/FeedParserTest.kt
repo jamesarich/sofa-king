@@ -56,7 +56,7 @@ class FeedParserTest {
     private val dlhd = "http://restream.lan:3000/api/ext/v1/dlhd/https%3A%2F%2Fupstream.example%2Fwatch.php%3Fid%3D"
 
     private fun idless(name: String, url: String, group: String = "Sports") =
-        "\n#EXTINF:-1 tvg-logo=\"http://restream.lan:3000/logo.png\" group-title=\"$group\",$name\n$url"
+        "\n" + """#EXTINF:-1 tvg-logo="http://restream.lan:3000/logo.png" group-title="$group",$name""" + "\n$url"
 
     @Test fun `entries without an identity are keyed by URL and distinct encoded upstreams never collide`() {
         val text =
@@ -168,7 +168,7 @@ class FeedParserTest {
         val id = "228e18ba-3f42-4c33-9095-22a3205dbe61"
         val (channels, _) = FeedParser.playlist(
             "provider",
-            playlist().replace("tvg-id=\"station\"", "channel-uuid=\"$id\" tvg-id=\"5\""),
+            playlist().replace("""tvg-id="station"""", """channel-uuid="$id" tvg-id="5""""),
         )
         assertEquals(id, channels.single().id)
         assertEquals("5", channels.single().legacyGuideId)
@@ -184,7 +184,7 @@ class FeedParserTest {
                 entry(
                     playlist(
                         "http://four.test/live.ts",
-                    ).replace("tvg-id=\"station\"", "tvg-id=\"four\" stream-type=\"rtmp\""),
+                    ).replace("""tvg-id="station"""", """tvg-id="four" stream-type="rtmp""""),
                 ) + entry(
                     playlist("http://five.test/live.ts").replace("tvg-id=\"station\"", "channel-uuid=\"not-a-uuid\""),
                 ) +
@@ -395,9 +395,11 @@ class FeedParserTest {
     }
 
     @Test fun `logo references are encoded and relative ones resolve against the playlist`() {
-        val text = "#EXTM3U\n#EXTINF:-1 tvg-id=\"a\" tvg-logo=\"http://img.test/a b.png\",A\nhttp://x.test/a.m3u8\n" +
-            "#EXTINF:-1 tvg-id=\"b\" tvg-logo=\"/logos/b.png\",B\nhttp://x.test/b.m3u8\n" +
-            "#EXTINF:-1 tvg-id=\"c\" tvg-logo=\"ftp://img.test/c.png\",C\nhttp://x.test/c.m3u8\n"
+        val text =
+            "#EXTM3U\n" +
+                """#EXTINF:-1 tvg-id="a" tvg-logo="http://img.test/a b.png",A""" + "\nhttp://x.test/a.m3u8\n" +
+                """#EXTINF:-1 tvg-id="b" tvg-logo="/logos/b.png",B""" + "\nhttp://x.test/b.m3u8\n" +
+                """#EXTINF:-1 tvg-id="c" tvg-logo="ftp://img.test/c.png",C""" + "\nhttp://x.test/c.m3u8\n"
         val parsed = FeedParser.playlist("p", text, baseUrl = "http://feed.test:5523/feeds/default/m3u")
         assertEquals(
             listOf("http://img.test/a%20b.png", "http://feed.test:5523/logos/b.png", null),
@@ -412,9 +414,9 @@ class FeedParserTest {
     }
 
     @Test fun `guide icons are encoded and relative ones resolve against the guide`() {
-        val xml = "<tv><channel id=\"a\"><display-name>A</display-name><icon src=\"/icons/a b.png\"/></channel>" +
-            "<channel id=\"b\"><icon src=\"http://i.test/b.png\"/></channel><channel id=\"c\"><icon " +
-            "src=\"c.png\"/></channel></tv>"
+        val xml = """<tv><channel id="a"><display-name>A</display-name><icon src="/icons/a b.png"/></channel>""" +
+            """<channel id="b"><icon src="http://i.test/b.png"/></channel><channel id="c"><icon """ +
+            """src="c.png"/></channel></tv>"""
         val guide = FeedParser.guide(xml.byteInputStream(), "http://g.test/epg/guide.xml") { true }
         assertEquals(
             listOf("http://g.test/icons/a%20b.png", "http://i.test/b.png", "http://g.test/epg/c.png"),
@@ -482,9 +484,9 @@ class FeedParserTest {
             "<category>C$it</category><episode-num system=\"s$it\">$it</episode-num>"
         }
         val xml =
-            "<tv><programme channel=\"a\" start=\"20261010080000 +0000\" stop=\"20261010090000 " +
-                "+0000\"><title>T</title><sub-title>${"s".repeat(5000)}</sub-title><episode-num " +
-                "system=\"onscreen\">${"9".repeat(65)}</episode-num>$many</programme></tv>"
+            """<tv><programme channel="a" start="20261010080000 +0000" stop="20261010090000 """ +
+                """+0000"><title>T</title><sub-title>${"s".repeat(5000)}</sub-title><episode-num """ +
+                """system="onscreen">${"9".repeat(65)}</episode-num>$many</programme></tv>"""
         val program = FeedParser.guide(xml).programs.single()
         assertEquals(GuideProgram.TITLE_LIMIT, program.subTitle!!.length)
         assertEquals(GuideProgram.CATEGORY_LIMIT, program.categories.size)

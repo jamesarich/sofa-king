@@ -47,9 +47,9 @@ class WatchlistApiTest {
         val dir = Files.createTempDirectory("sofa-watchlist-api-")
         val start = Instant.now().truncatedTo(ChronoUnit.SECONDS).plusSeconds(3600)
         val body = (
-            "<?xml version=\"1.0\"?><tv><channel id=\"live\"><display-name>Live</display-name></channel>" +
-                "<programme channel=\"live\" start=\"${xmltvTime.format(start)}\" " +
-                "stop=\"${xmltvTime.format(start.plusSeconds(7200))}\"><title>Movie Night</title></programme></tv>"
+            """<?xml version="1.0"?><tv><channel id="live"><display-name>Live</display-name></channel>""" +
+                """<programme channel="live" start="${xmltvTime.format(start)}" """ +
+                """stop="${xmltvTime.format(start.plusSeconds(7200))}"><title>Movie Night</title></programme></tv>"""
             ).toByteArray()
         val guide = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
             createContext("/guide.xml") { exchange ->

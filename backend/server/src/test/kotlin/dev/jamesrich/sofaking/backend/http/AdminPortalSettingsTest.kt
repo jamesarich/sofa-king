@@ -142,7 +142,7 @@ class AdminPortalSettingsTest : AdminPortalCase() {
                 "the change log lists the stations the run added",
             )
             assertTrue(
-                html.contains("<details class=\"advanced\" id=\"advanced\">"),
+                html.contains("""<details class="advanced" id="advanced">"""),
                 "the startup settings fold behind Advanced",
             )
             val advanced = browser.get("/admin/settings?advanced=1").bodyAsText()

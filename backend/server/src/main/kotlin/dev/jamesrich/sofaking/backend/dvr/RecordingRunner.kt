@@ -194,7 +194,7 @@ internal class RecordingRunner(
         store.saveRecording(completed)
         events.recordingChanged(completed)
         scan?.invoke(latest.id)
-        log.info("recording finished id={} title=\"{}\" bytes={} path=\"{}\"", latest.id, latest.title, bytes, final)
+        log.info("""recording finished id={} title="{}" bytes={} path="{}"""", latest.id, latest.title, bytes, final)
     }
 
     private companion object {

@@ -243,7 +243,7 @@ class MusicMetadataTest {
                     AudioTags("One", "Band", album = "Record (Deluxe Edition)", track = 1, genres = listOf("Rock")),
             ),
         )
-        assertEquals("/release-group?releasegroup:\"Record\" AND artist:\"Band\"", calls.first())
+        assertEquals("""/release-group?releasegroup:"Record" AND artist:"Band"""", calls.first())
         val album = s.facts("Record (Deluxe Edition)")
         assertEquals(GROUP, album?.musicBrainzId)
         // The files name a genre, so MusicBrainz's are not added.
@@ -261,10 +261,10 @@ class MusicMetadataTest {
             calls,
             mapOf(
                 // MusicBrainz finds nothing under the folder's whole name, and the pair when each is asked for.
-                "/release-group?releasegroup:\"Ultrasound\" AND artist:\"A.L.I.S.O.N & Hotel Pools\"" to
+                """/release-group?releasegroup:"Ultrasound" AND artist:"A.L.I.S.O.N & Hotel Pools"""" to
                     """{"release-groups":[]}""",
-                "/release-group?releasegroup:\"Ultrasound\" AND artist:\"A.L.I.S.O.N\" AND " +
-                    "artist:\"Hotel Pools\"" to
+                """/release-group?releasegroup:"Ultrasound" AND artist:"A.L.I.S.O.N" AND """ +
+                    """artist:"Hotel Pools"""" to
                     """{"release-groups":[{"id":"$GROUP","title":"Ultrasound","score":100,"artist-credit":$credit}]}""",
                 "/release-group/$GROUP" to """{"id":"$GROUP","title":"Ultrasound","artist-credit":$credit}""",
                 "/artist/$ARTIST" to """{"id":"$ARTIST","name":"Hotel Pools"}""",

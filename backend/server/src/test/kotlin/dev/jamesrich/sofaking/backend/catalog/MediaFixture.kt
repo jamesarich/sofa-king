@@ -44,14 +44,17 @@ class MediaFixture : AutoCloseable {
             val (type, bytes) = when {
                 path == "/feed.m3u" ->
                     "audio/x-mpegurl" to (
-                        "#EXTM3U\n#EXTINF:-1 tvg-id=\"vod\" tvg-chno=\"1\",VOD\n$base/vod.m3u8\n#EXTINF:-1 " +
-                            "tvg-id=\"live\" tvg-chno=\"2\",Live\n$base/live.m3u8\n" +
-                            "#EXTINF:-1 tvg-id=\"missing\" tvg-chno=\"3\",Missing\n$base/missing.m3u8\n"
+                        "#EXTM3U\n" + """#EXTINF:-1 tvg-id="vod" tvg-chno="1",VOD""" + "\n$base/vod.m3u8\n#EXTINF:-1 " +
+                            """tvg-id="live" tvg-chno="2",Live""" + "\n$base/live.m3u8\n" +
+                            """#EXTINF:-1 tvg-id="missing" tvg-chno="3",Missing""" + "\n$base/missing.m3u8\n"
                         ).toByteArray()
 
                 path == "/frozen-feed.m3u" ->
                     "audio/x-mpegurl" to
-                        "#EXTM3U\n#EXTINF:-1 tvg-id=\"frozen\" tvg-chno=\"4\",Frozen\n$base/frozen.m3u8\n".toByteArray()
+                        (
+                            "#EXTM3U\n" + """#EXTINF:-1 tvg-id="frozen" tvg-chno="4",Frozen""" +
+                                "\n$base/frozen.m3u8\n"
+                            ).toByteArray()
 
                 path == "/frozen.m3u8" ->
                     "application/vnd.apple.mpegurl" to (
@@ -61,7 +64,7 @@ class MediaFixture : AutoCloseable {
 
                 path == "/ts-feed.m3u" ->
                     "audio/x-mpegurl" to
-                        "#EXTM3U\n#EXTINF:-1 tvg-id=\"ts\" tvg-chno=\"5\",TS\n$base/live.ts\n".toByteArray()
+                        ("#EXTM3U\n" + """#EXTINF:-1 tvg-id="ts" tvg-chno="5",TS""" + "\n$base/live.ts\n").toByteArray()
 
                 path == "/live.ts" -> {
                     streamTs(exchange)

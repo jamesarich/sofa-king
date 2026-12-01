@@ -202,7 +202,7 @@ class McpActionsApiTest {
         val change = runtime.policy.changes(10).first { it.change.field == "number" }
         assertEquals("mcp", change.change.reason)
         val (_, logged) = call(admin, "policy_changes")
-        assertTrue(logged.contains("\"reason\":\"mcp\""), logged)
+        assertTrue(logged.contains(""""reason":"mcp""""), logged)
     }
 
     @Test fun `a stale revision answers POLICY_CHANGED and says to preview again`() = mcp(withPolicy = true) {

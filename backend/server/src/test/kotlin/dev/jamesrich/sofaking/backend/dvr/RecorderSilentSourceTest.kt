@@ -83,7 +83,8 @@ class RecorderSilentSourceTest {
                 val path = exchange.requestURI.path
                 if (path.endsWith(".m3u")) {
                     val id = path.removePrefix("/").removeSuffix("-feed.m3u")
-                    val body = "#EXTM3U\n#EXTINF:-1 tvg-id=\"ts\" tvg-chno=\"1\",TS\n$base/$id.ts\n".toByteArray()
+                    val body =
+                        ("#EXTM3U\n" + """#EXTINF:-1 tvg-id="ts" tvg-chno="1",TS""" + "\n$base/$id.ts\n").toByteArray()
                     exchange.sendResponseHeaders(200, body.size.toLong())
                     exchange.responseBody.use { it.write(body) }
                 } else {

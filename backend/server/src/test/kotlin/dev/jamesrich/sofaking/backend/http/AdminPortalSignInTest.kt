@@ -302,7 +302,7 @@ class AdminPortalSignInTest : AdminPortalCase() {
             val page = browser.get("/admin/lineup").bodyAsText()
             assertFalse(page.contains("data-theme="), "with no cookie the device decides")
             assertTrue(page.contains("<details class=\"menu\"><summary>Menu"), page.take(1500))
-            assertTrue(page.contains("<form action=\"/admin/theme\" method=\"post\" class=\"inline theme\""))
+            assertTrue(page.contains("""<form action="/admin/theme" method="post" class="inline theme""""))
             val pinned = browser.post(
                 "/admin/theme",
                 "theme" to "light",
@@ -313,9 +313,9 @@ class AdminPortalSignInTest : AdminPortalCase() {
             assertEquals("/admin/lineup?q=twin", pinned.headers[HttpHeaders.Location])
             assertTrue(pinned.headers[HttpHeaders.SetCookie]!!.startsWith("sofa_theme=light;"))
             val light = browser.get("/admin/plex").bodyAsText()
-            assertTrue(light.contains("<html lang=\"en\" data-theme=\"light\">"), light.take(200))
-            assertTrue(light.contains("<meta name=\"theme-color\" content=\"#F7F4FC\">"))
-            assertTrue(light.contains("value=\"light\" aria-pressed=\"true\""))
+            assertTrue(light.contains("""<html lang="en" data-theme="light">"""), light.take(200))
+            assertTrue(light.contains("""<meta name="theme-color" content="#F7F4FC">"""))
+            assertTrue(light.contains("""value="light" aria-pressed="true""""))
             val elsewhere = browser.post(
                 "/admin/theme",
                 "theme" to "auto",

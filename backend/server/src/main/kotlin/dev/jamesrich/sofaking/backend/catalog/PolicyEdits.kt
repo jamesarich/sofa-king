@@ -200,7 +200,7 @@ private fun withOverrideMoved(tree: JsonObject, from: String, to: String): JsonO
             throw ApiFailure(
                 HttpStatusCode.Conflict,
                 "STATION_CONFLICT",
-                "\"$from\" and \"$to\" both have station settings; combine them under \"$to\" first",
+                """"$from" and "$to" both have station settings; combine them under "$to" first""",
             )
         }
         val number = kept?.get("number")?.takeUnless { it is JsonNull }

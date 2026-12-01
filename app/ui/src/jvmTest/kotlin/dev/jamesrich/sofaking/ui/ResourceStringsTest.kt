@@ -13,7 +13,7 @@ class ResourceStringsTest {
         val files = values.listFiles { file -> file.extension == "xml" }.orEmpty()
         assertTrue(files.isNotEmpty(), "no string resources under ${values.absolutePath}")
         val escaped = files.flatMap { file ->
-            file.readLines().filter { "\\'" in it || "\\\"" in it }.map { "${file.name}: ${it.trim()}" }
+            file.readLines().filter { """\'""" in it || """\"""" in it }.map { "${file.name}: ${it.trim()}" }
         }
         assertEquals(emptyList(), escaped)
     }

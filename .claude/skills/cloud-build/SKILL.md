@@ -12,7 +12,7 @@ Run the checks for what you changed before every push. A push that fails to comp
 The environment's setup script installs these; check, and fill in what is missing:
 
 - Android SDK: `ls /opt/android-sdk/platforms` shows `android-37.1`, and `ANDROID_HOME=/opt/android-sdk` is set (or `app/local.properties` has `sdk.dir=/opt/android-sdk`; the file is ignored by Git). Otherwise install `cmdline-tools` from `dl.google.com`, then `sdkmanager "platforms;android-37.1" "build-tools;37.0.0" "platform-tools"`.
-- `ktlint` 1.8.0 and `/opt/detekt-cli.jar` (detekt 2.0.0-alpha.6) from their GitHub releases, `ffmpeg` and `shellcheck`.
+- `ktlint` 1.8.0 and `/opt/detekt-cli.jar` (detekt 2.0.0-alpha.7) from their GitHub releases, `ffmpeg` and `shellcheck`.
 - Maven Central answers HTTP 429 to Gradle's parallel downloads from the shared egress. When the setup script installed `~/.gradle/init.d/central-mirror.init.gradle.kts`, Gradle resolves Central through Google's mirror and builds work. Without it, do not write or pass a mirror init script yourself; use the lint CLIs below and the narrowest Gradle task, and say in the pull request which checks only CI ran.
 
 Run Gradle with `--max-workers=2` and one build at a time; after the first full resolution, `--offline` reuses the cache.

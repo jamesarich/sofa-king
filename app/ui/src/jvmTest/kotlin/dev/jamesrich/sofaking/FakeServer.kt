@@ -11,6 +11,7 @@ import dev.jamesrich.sofaking.contract.ChannelGuide
 import dev.jamesrich.sofaking.contract.GuideQuery
 import dev.jamesrich.sofaking.contract.GuideWindow
 import dev.jamesrich.sofaking.contract.Library
+import dev.jamesrich.sofaking.contract.LibraryCollection
 import dev.jamesrich.sofaking.contract.LibraryHome
 import dev.jamesrich.sofaking.contract.LibraryItem
 import dev.jamesrich.sofaking.contract.LibraryItemDetail
@@ -52,13 +53,15 @@ import kotlin.time.Instant
  * the tests have no decoder; it counts the guide queries and the sessions the app holds open. With [signedOut] it
  * pairs a device and then turns the device's token away with a 401 on every other route, as a server does once the
  * device was revoked. With [unreadableMovie] the first movie is a file the server cannot read: its item says so and a
- * library session for it is refused with 422 MEDIA_UNREADABLE.
+ * library session for it is refused with 422 MEDIA_UNREADABLE. With [collections] the first three movies are a
+ * collection: the movie grid offers it as a filter and each of the three carries it on its page.
  */
 internal class FakeServer(
     private val recordings: Boolean = true,
     private val multiview: Boolean = false,
     private val signedOut: Boolean = false,
     private val unreadableMovie: Boolean = false,
+    private val collections: Boolean = false,
 ) {
     private val http = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
     val url = "http://127.0.0.1:${http.address.port}"
@@ -478,11 +481,19 @@ internal class FakeServer(
 
     /** One page of a library from the offset its cursor names, with the genre filter applied; the sort is ignored. */
     private fun page(library: String, query: Map<String, String>): LibraryPage {
-        val all = topLevel(library).filter { item -> query["genre"]?.let { it in item.genres } ?: true }
+        val all = topLevel(library)
+            .filter { item -> query["genre"]?.let { it in item.genres } ?: true }
+            .filter { item -> query["collection"]?.let { it == COLLECTION && item.id in COLLECTED } ?: true }
         val from = query["cursor"]?.toIntOrNull() ?: 0
         val limit = query["limit"]?.toIntOrNull() ?: all.size
         val next = (from + limit).takeIf { it < all.size }?.toString()
-        return LibraryPage(all.drop(from).take(limit), all.size, next, if (library == MOVIES) GENRES else emptyList())
+        return LibraryPage(
+            all.drop(from).take(limit),
+            all.size,
+            next,
+            if (library == MOVIES) GENRES else emptyList(),
+            collections = if (library == MOVIES && collections) listOf(COLLECTION) else emptyList(),
+        )
     }
 
     private fun detail(id: String): LibraryItemDetail? {
@@ -492,7 +503,9 @@ internal class FakeServer(
             Wire.ItemKind.SHOW -> items["$id-s1-e2"]
             else -> null
         }
-        return LibraryItemDetail(item = item, children = children, next = next)
+        val collection = LibraryCollection(COLLECTION, COLLECTED.mapNotNull { items[it] })
+            .takeIf { collections && id in COLLECTED }
+        return LibraryItemDetail(item = item, children = children, next = next, collection = collection)
     }
 
     private fun topLevel(library: String) = items.values.filter { it.libraryId == library && it.parentId == null }
@@ -551,6 +564,8 @@ internal class FakeServer(
         const val SEASONS = 2
         const val EPISODES = 4
         const val SHELF = 10
+        const val COLLECTION = "Trilogy"
+        val COLLECTED = listOf("movie0", "movie1", "movie2")
         const val HLS = "application/vnd.apple.mpegurl"
         val GROUPS = listOf("News", "Sports", "Movies", "Kids", "Music")
         val GENRES = listOf("Drama", "Comedy", "Action")

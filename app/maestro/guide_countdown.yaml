@@ -1,0 +1,47 @@
+# The guide's last seconds before a rested channel opens full screen by itself (#789) are counted on the preview, "Full
+# screen in 3", 2, 1, and a key press clears the count and starts the rest over. Starts on the guide (a player the rest
+# opened is left first) and ends on the guide again after the second rest opened and left the player. The count is
+# found by its text, the guide and the player by their test tags. It never presses OK, which in the player would open
+# the channel list instead.
+appId: dev.jamesrich.sofaking
+name: Countdown before the guide opens a channel
+---
+- runFlow:
+    when:
+      visible:
+        id: "player"
+    commands:
+      - pressKey: Back
+- extendedWaitUntil:
+    visible:
+      id: "guide"
+    timeout: 30000
+# Back left the guide on the channel it came from, which the rest does not reopen; the next channel rests anew.
+- pressKey: Remote Dpad Down
+- extendedWaitUntil:
+    visible: "Full screen in [1-3]"
+    timeout: 25000
+- assertNotVisible:
+    id: "player"
+# A key clears the count and the rest starts over, so the player stays away for another full rest.
+- pressKey: Remote Dpad Right
+- extendedWaitUntil:
+    notVisible: "Full screen in [1-3]"
+    timeout: 5000
+- assertNotVisible:
+    id: "player"
+# Left alone, the rest counts down again and then opens the channel.
+- extendedWaitUntil:
+    visible: "Full screen in [1-3]"
+    timeout: 25000
+- extendedWaitUntil:
+    visible:
+      id: "player"
+    timeout: 10000
+- pressKey: Back
+- extendedWaitUntil:
+    visible:
+      id: "guide"
+    timeout: 15000
+- assertNotVisible:
+    id: "player"

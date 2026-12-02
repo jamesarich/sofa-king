@@ -6,7 +6,7 @@ settings:
     # A compiler warning fails the build, as sofaking.warningsAsErrors does for the app: fix it or opt in to the API it names.
     allWarningsAsErrors: true
     # renovate: datasource=maven depName=org.jetbrains.kotlin:kotlin-stdlib
-    version: 2.5.0-RC
+    version: 2.5.0
     serialization:
       enabled: true
       # renovate: datasource=maven depName=org.jetbrains.kotlinx:kotlinx-serialization-core

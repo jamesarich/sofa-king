@@ -185,18 +185,25 @@ class TouchTest {
             walked += touch.name
             touch.act(device, random)
             device.waitForIdle(IDLE_MS)
+            // A back swipe on the first screen leaves the app; the walk is of this app, not of the launcher's Google
+            // feed, Chrome or the Play Store, whose loading has frozen the emulator mid-walk.
+            bringAppBack()
         }
         println("Walk: seed $seed, $steps touches: ${walked.joinToString(" ")}")
         // Back in front, so the close checks what the walk left open.
-        if (!device.hasObject(By.pkg(PACKAGE).depth(0))) {
-            val context = InstrumentationRegistry.getInstrumentation().targetContext
-            context.startActivity(
-                context.packageManager.getLaunchIntentForPackage(
-                    context.packageName,
-                )!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
-            device.wait(Until.hasObject(By.pkg(PACKAGE).depth(0)), TIMEOUT_MS)
-        }
+        bringAppBack()
+    }
+
+    /** Opens the app again when something else is in front of it. */
+    private fun bringAppBack() {
+        if (device.hasObject(By.pkg(PACKAGE).depth(0))) return
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        context.startActivity(
+            context.packageManager.getLaunchIntentForPackage(
+                context.packageName,
+            )!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        device.wait(Until.hasObject(By.pkg(PACKAGE).depth(0)), TIMEOUT_MS)
     }
 
     // A tap on what a channel airs now plays it full screen; the channel's name is not a button.

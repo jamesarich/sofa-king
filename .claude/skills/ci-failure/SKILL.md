@@ -44,7 +44,7 @@ Known flakes (re-run once, then investigate):
 
 Not flakes:
 
-- `Check the formatting, analyze, test and build the distribution` (backend) or `Test, lint and build` (app) failing on `e:` compiler errors, `spotlessCheck`, `detekt` or a named test: run the same task locally (the `cloud-build` skill) before pushing again.
+- `Check the formatting, analyze and test` (backend) or `Test, lint and build` (app) failing on `e:` compiler errors, `spotlessCheck`, `detekt` or a named test: run the same task locally (the `cloud-build` skill) before pushing again.
 - `testDebugScreenshotTestDefaultTestSuite`: a screen changed on purpose needs references Linux drew, from `:androidApp:updateDebugScreenshotTestDefaultTestSuite` on Linux or the run's `reports-linux` artifact (`results/rendered/`), looked at and committed; a new preview whose reference came from a Mac fails the same way. Otherwise it is a regression.
 - A `[js, node]` failure in a common test that passes on the JVM: JS computes a `Float` as a double, so equality with a folded float constant can fail; compare with a tolerance.
 

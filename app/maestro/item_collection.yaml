@@ -1,7 +1,7 @@
 # A movie in a collection (#781) lists the rest of it under the collection's name on its page, a card there opens that
 # movie, and the Library grid has a menu of the library's collections that narrows it to one. The fixture's first and
-# third movies, Amber Road and Amber Sky, share the Amber Collection. Starts anywhere, since links open the movies' pages
-# and the Live tab; Up from the guide's rows brings the tabs back, and the flow ends in the Movies grid.
+# third movies, Amber Road and Amber Sky, share the Amber Collection. Starts anywhere, since a link opens the first
+# movie's page over the Library tab, and ends in the Movies grid.
 appId: dev.jamesrich.sofaking
 name: Collections on a movie's page and in the grid
 ---
@@ -21,25 +21,13 @@ name: Collections on a movie's page and in the grid
 - scrollUntilVisible:
     element: "Amber Collection"
 - assertVisible: "Amber Road"
-# A channel opened by its link and left with Back leaves the guide on the Live tab, the way the flows before this one
-# end; Up then climbs from its rows to the tabs, and the Library tab opens the library's home.
-- openLink: "sofaking://live/2"
-- extendedWaitUntil:
-    visible:
-      id: "player"
-    timeout: 30000
+# Back from the opened page returns to the first movie's page, which the plot tells apart, and Back again to the Library's
+# home, where the Movies chip opens the grid.
 - pressKey: Back
 - extendedWaitUntil:
-    visible:
-      id: "guide"
+    visible: "Fixture movie 1."
     timeout: 15000
-- repeat:
-    times: 8
-    while:
-      notVisible: "Library"
-    commands:
-      - pressKey: Remote Dpad Up
-- tapOn: "Library"
+- pressKey: Back
 - extendedWaitUntil:
     visible: "Movies.*"
     timeout: 20000

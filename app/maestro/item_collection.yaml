@@ -9,18 +9,19 @@ name: Collections on a movie's page and in the grid
 - extendedWaitUntil:
     visible: "Play"
     timeout: 30000
-# The collection's name comes first and its cards under it, so the page scrolls on to the card.
+# A poster card is named by its title and year, "Amber Sky, 1962", in the accessibility tree. The collection's name comes
+# first and its cards under it, so the page scrolls on to the card.
 - scrollUntilVisible:
-    element: "Amber Sky"
+    element: "Amber Sky.*"
 - assertVisible: "Amber Collection"
 # The collection lists the other movie only; a tap on its card opens its page, whose plot is the fixture's third.
-- tapOn: "Amber Sky"
+- tapOn: "Amber Sky.*"
 - extendedWaitUntil:
     visible: "Fixture movie 3."
     timeout: 20000
 # From the other end the collection lists the first movie.
 - scrollUntilVisible:
-    element: "Amber Road"
+    element: "Amber Road.*"
 - assertVisible: "Amber Collection"
 # Back from the opened page returns to the first movie's page, which the plot tells apart, and Back again to the Library's
 # home, where the Movies chip opens the grid.
@@ -37,11 +38,11 @@ name: Collections on a movie's page and in the grid
     visible: "All collections"
     timeout: 20000
 # The grid starts on titles that begin with a digit; one collection leaves only its two movies.
-- assertVisible: "10 Rivers"
+- assertVisible: "10 Rivers.*"
 - tapOn: "All collections"
 - tapOn: "Amber Collection"
 - extendedWaitUntil:
-    notVisible: "10 Rivers"
+    notVisible: "10 Rivers.*"
     timeout: 15000
-- assertVisible: "Amber Road"
-- assertVisible: "Amber Sky"
+- assertVisible: "Amber Road.*"
+- assertVisible: "Amber Sky.*"

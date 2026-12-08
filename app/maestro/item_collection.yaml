@@ -9,18 +9,19 @@ name: Collections on a movie's page and in the grid
 - extendedWaitUntil:
     visible: "Play"
     timeout: 30000
+# The collection's name comes first and its cards under it, so the page scrolls on to the card.
 - scrollUntilVisible:
-    element: "Amber Collection"
-# The collection lists the other movie only; OK on its card opens its page, whose plot is the fixture's third.
-- assertVisible: "Amber Sky"
+    element: "Amber Sky"
+- assertVisible: "Amber Collection"
+# The collection lists the other movie only; a tap on its card opens its page, whose plot is the fixture's third.
 - tapOn: "Amber Sky"
 - extendedWaitUntil:
     visible: "Fixture movie 3."
     timeout: 20000
 # From the other end the collection lists the first movie.
 - scrollUntilVisible:
-    element: "Amber Collection"
-- assertVisible: "Amber Road"
+    element: "Amber Road"
+- assertVisible: "Amber Collection"
 # Back from the opened page returns to the first movie's page, which the plot tells apart, and Back again to the Library's
 # home, where the Movies chip opens the grid.
 - pressKey: Back

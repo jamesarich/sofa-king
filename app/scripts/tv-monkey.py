@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Press random remote keys on the app in a running Android TV emulator, against the server's installed distribution
-serving fixture channels and a fixture show; fail on a crash, an ANR, or a playback session left open after the app
-goes to the background. StrictMode's findings in the debug build are counted and kept, not failed on. With --flows,
+serving fixture channels, a fixture show and fixture movies; fail on a crash, an ANR, or a playback session left open
+after the app goes to the background. StrictMode's findings in the debug build are counted and kept, not failed on. With --flows,
 the Maestro flows there run first, on the freshly paired app, and any that fails fails the run.
 
 Needs adb with one booted emulator, the debug APK, what fixture_server.py needs: FFmpeg and the server's distribution
@@ -17,7 +17,7 @@ import subprocess
 import sys
 import time
 
-from fixture_server import request, serve, show_episodes, wait_for
+from fixture_server import movie_id, request, serve, show_episodes, wait_for
 
 PACKAGE = 'dev.jamesrich.sofaking'
 # Back on the Live tab leaves the app, as it should; the keys go in short scripts, and the app comes back between them.
@@ -62,10 +62,10 @@ def reset_maestro_driver():
     subprocess.run(['adb', 'forward', '--remove-all'], capture_output=True, text=True, timeout=30)
 
 
-def run_flows(flows, out, play):
-    """Each Maestro flow in [flows], in name order; one named for a library flow first plays the first episode through
-    [play]. A flow whose run lost Maestro's own server on the device runs again from a clean driver, up to three runs
-    in all. The names of those that failed."""
+def run_flows(flows, out, play, variables):
+    """Each Maestro flow in [flows], in name order, given [variables] (a name to a value) as `${NAME}`; one named for a
+    library flow first plays the first episode through [play]. A flow whose run lost Maestro's own server on the device
+    runs again from a clean driver, up to three runs in all. The names of those that failed."""
     failed = []
     stop_install_scans()
     # Maestro waits 15 s by default for its driver to answer after installing it; a loaded runner needs longer.
@@ -75,7 +75,8 @@ def run_flows(flows, out, play):
         for attempt in range(1, FLOW_ATTEMPTS + 1):
             if flow.stem.startswith('library_'):
                 play()
-            result = subprocess.run(['maestro', 'test', '--format', 'junit', '--output', str(report),
+            result = subprocess.run(['maestro', 'test', *[arg for name, value in variables.items() for arg in ('-e', f'{name}={value}')],
+                                     '--format', 'junit', '--output', str(report),
                                      '--debug-output', str(out / 'maestro' / flow.stem), str(flow)],
                                     capture_output=True, text=True, timeout=600, env=env)
             died = 'DeviceServerDiedException' in (report.read_text() if report.exists() else '') + result.stdout + result.stderr
@@ -128,7 +129,7 @@ def main():
     print(f'Seed {args.seed}, {args.keys} keys', flush=True)
 
     # Breaks a minute apart on the marked channel, so the break flow waits at most that long for one.
-    with serve(out, short=True, mark_every=60) as base:
+    with serve(out, short=True, movies_library=True, mark_every=60) as base:
         logcat = None
         flows_failed = []
         try:
@@ -146,7 +147,9 @@ def main():
             # The guide loads and its preview opens a session once the lineup is in.
             wait_for('the guide preview', lambda: request(base, '/api/v1/admin/sessions'), 60)
             if args.flows:
-                flows_failed = run_flows(args.flows, out, lambda: open_link(f'sofaking://vod/{episode_ids[0]}'))
+                # The flows open the two fixture movies that share a collection by link.
+                variables = {'FIRST_MOVIE': movie_id(base, 'Amber Road'), 'SECOND_MOVIE': movie_id(base, 'Amber Sky')}
+                flows_failed = run_flows(args.flows, out, lambda: open_link(f'sofaking://vod/{episode_ids[0]}'), variables)
 
             scripts = key_scripts(out / 'remote-keys', args.keys, args.seed)
             adb('push', str(out / 'remote-keys'), '/data/local/tmp/')

@@ -5,9 +5,10 @@ appId: dev.jamesrich.sofaking
 name: Trailer on a movie's page
 ---
 - openLink: "sofaking://item/${FIRST_MOVIE}"
-- extendedWaitUntil:
-    visible: "Trailer"
-    timeout: 30000
+# A page opened again keeps the scroll it was left at, so the buttons at its top may be above the screen.
+- scrollUntilVisible:
+    element: "Trailer"
+    direction: UP
 - tapOn: "Trailer"
 # The page gives way to the player, which starts the trailer on its own.
 - extendedWaitUntil:

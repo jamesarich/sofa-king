@@ -23,11 +23,11 @@ name: Collections on a movie's page and in the grid
 - scrollUntilVisible:
     element: "Amber Road.*"
 - assertVisible: "Amber Collection"
-# Back from the opened page returns to the first movie's page, which the plot tells apart, and Back again to the Library's
-# home, where the Movies chip opens the grid.
+# Back from the opened page returns to the first movie's page, scrolled as it was left, which its extras tell apart
+# (the other movie has none), and Back again to the Library's home, where the Movies chip opens the grid.
 - pressKey: Back
 - extendedWaitUntil:
-    visible: "Fixture movie 1."
+    visible: "Amber Road trailer.*"
     timeout: 15000
 - pressKey: Back
 - extendedWaitUntil:

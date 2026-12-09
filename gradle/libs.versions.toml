@@ -28,7 +28,7 @@ lifecycle-multiplatform = "2.11.0"
 navigationevent = "1.1.0"
 # JetBrains' multiplatform Navigation 3 UI; it brings Google's navigation3-runtime, which publishes every target itself.
 navigation3 = "1.2.0"
-kermit = "2.2.0"
+kermit = "2.2.1"
 activity-compose = "1.14.0-alpha03"
 androidx-core = "1.19.1"
 # The launch screen the system draws until the first page is ready, on every API level the app runs on.

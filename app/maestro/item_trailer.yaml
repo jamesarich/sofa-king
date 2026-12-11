@@ -1,0 +1,28 @@
+# A movie's page has a Trailer button beside Play (#811), and OK on it plays the trailer: the player replaces the page,
+# Play/Pause holds it paused, and Back returns to the page. Starts anywhere, since a link opens the fixture's first
+# movie, Amber Road, whose trailer runs 30 seconds, and ends on that movie's page.
+appId: dev.jamesrich.sofaking
+name: Trailer on a movie's page
+---
+- openLink: "sofaking://item/${FIRST_MOVIE}"
+# A page opened again keeps the scroll it was left at, so the buttons at its top may be above the screen.
+- scrollUntilVisible:
+    element: "Trailer"
+    direction: UP
+- tapOn: "Trailer"
+# The page gives way to the player, which starts the trailer on its own.
+- extendedWaitUntil:
+    notVisible: "Trailer"
+    timeout: 15000
+- extendedWaitUntil:
+    notVisible: "Starting"
+    timeout: 30000
+- pressKey: Remote Media Play Pause
+- extendedWaitUntil:
+    visible: "Paused"
+    timeout: 5000
+- pressKey: Back
+- extendedWaitUntil:
+    visible: "Trailer"
+    timeout: 15000
+- assertNotVisible: "Paused"

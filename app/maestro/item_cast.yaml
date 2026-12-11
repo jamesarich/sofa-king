@@ -1,0 +1,25 @@
+# A movie's page shows its cast as cards with the role each plays (#775), and OK on a card searches for that person.
+# Starts anywhere, since a link opens the fixture's first movie, Amber Road, whose .nfo names two actors with roles;
+# Back from the search returns to the page, which is where the flow ends.
+appId: dev.jamesrich.sofaking
+name: Cast cards on a movie's page
+---
+- openLink: "sofaking://item/${FIRST_MOVIE}"
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 30000
+# The cast row sits below the buttons; the page scrolls to it if the screen does not already hold it.
+- scrollUntilVisible:
+    element: "Dr. Stone"
+- assertVisible: "Ana Reyes"
+- assertVisible: "Tom Hale"
+- assertVisible: "The Pilot"
+# A tap stands in for OK on the card, which asks the search for what else the person is in.
+- tapOn: "Ana Reyes"
+- extendedWaitUntil:
+    visible: "With Ana Reyes"
+    timeout: 20000
+- pressKey: Back
+- extendedWaitUntil:
+    visible: "Dr. Stone"
+    timeout: 15000

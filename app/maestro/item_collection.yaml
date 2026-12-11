@@ -1,0 +1,48 @@
+# A movie in a collection (#781) lists the rest of it under the collection's name on its page, a card there opens that
+# movie, and the Library grid has a menu of the library's collections that narrows it to one. The fixture's first and
+# third movies, Amber Road and Amber Sky, share the Amber Collection. Starts anywhere, since a link opens the first
+# movie's page over the Library tab, and ends in the Movies grid.
+appId: dev.jamesrich.sofaking
+name: Collections on a movie's page and in the grid
+---
+- openLink: "sofaking://item/${FIRST_MOVIE}"
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 30000
+# A poster card is named by its title and year, "Amber Sky, 1962", in the accessibility tree. The collection's name comes
+# first and its cards under it, so the page scrolls on to the card.
+- scrollUntilVisible:
+    element: "Amber Sky.*"
+- assertVisible: "Amber Collection"
+# The collection lists the other movie only; a tap on its card opens its page, whose plot is the fixture's third.
+- tapOn: "Amber Sky.*"
+- extendedWaitUntil:
+    visible: "Fixture movie 3."
+    timeout: 20000
+# From the other end the collection lists the first movie.
+- scrollUntilVisible:
+    element: "Amber Road.*"
+- assertVisible: "Amber Collection"
+# Back from the opened page returns to the first movie's page, scrolled as it was left, which its extras tell apart
+# (the other movie has none), and Back again to the Library's home, where the Movies chip opens the grid.
+- pressKey: Back
+- extendedWaitUntil:
+    visible: "Amber Road trailer.*"
+    timeout: 15000
+- pressKey: Back
+- extendedWaitUntil:
+    visible: "Movies.*"
+    timeout: 20000
+- tapOn: "Movies.*"
+- extendedWaitUntil:
+    visible: "All collections"
+    timeout: 20000
+# The grid starts on titles that begin with a digit; one collection leaves only its two movies.
+- assertVisible: "10 Rivers.*"
+- tapOn: "All collections"
+- tapOn: "Amber Collection"
+- extendedWaitUntil:
+    notVisible: "10 Rivers.*"
+    timeout: 15000
+- assertVisible: "Amber Road.*"
+- assertVisible: "Amber Sky.*"

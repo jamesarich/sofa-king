@@ -24,6 +24,7 @@ The Sofa King server keeps live TV, recordings and media libraries for the app a
 | [Media libraries](libraries.md) | The media folder, how to name movies, shows and other videos, `.nfo` files and artwork, details from TMDB, scans, intros, playback and hardware transcoding |
 | [Virtual channels](virtual-channels.md) | Channels the server plays from the libraries on a schedule: slots, shuffles, time slots, filler, the guide and how they stream |
 | [Native providers](providers.md) | The built-in clients for free streaming services, their options and their failure modes |
+| [Provider manifests](provider-manifests.md) | A native provider written as a JSON file in place of a client: where manifests load from, how the server reloads them without a release, and how to write one |
 | [Lineup policy](lineup-policy.md) | The policy file that rebuilds the whole lineup, its fields, runs, required stations, findings, API and the generator |
 | [Source health](source-health.md) | Probes, failure classes, quarantine and recovery, source selection, and manual disables |
 | [HTTP API](api.md) | Endpoints for clients, recordings, media libraries and library playback, the player outputs, the HDHomeRun routes, the admin API, errors and the types the app shares |

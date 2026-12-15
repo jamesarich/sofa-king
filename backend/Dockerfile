@@ -4,7 +4,7 @@
 
 # Splits the distribution so the third-party jars, which change rarely, get a layer of their own.
 # It only moves platform-independent files, so it runs natively on the build host.
-FROM --platform=$BUILDPLATFORM busybox:1.38@sha256:2d0d9169fc0a3269ef05f24de738404f8dea709fa115a63d6c24190d6a452082 AS split
+FROM --platform=$BUILDPLATFORM busybox:1.38@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5 AS split
 COPY server/build/install/server /dist
 RUN mkdir -p /app/lib \
     && mv /dist/lib/server-jvm.jar /dist/lib/contract-jvm.jar /app/lib/ \

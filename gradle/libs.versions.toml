@@ -33,7 +33,7 @@ activity-compose = "1.14.0-alpha03"
 androidx-core = "1.19.1"
 # The launch screen the system draws until the first page is ready, on every API level the app runs on.
 core-splashscreen = "1.2.0"
-core-pip = "1.0.0-alpha04"
+core-pip = "1.0.0-beta01"
 media3 = "1.11.1"
 profileinstaller = "1.4.1"
 tvprovider = "1.1.0"

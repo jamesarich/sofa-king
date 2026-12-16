@@ -41,7 +41,7 @@ tvprovider = "1.1.0"
 engage-tv = "1.1.0"
 guava = "33.7.2-android"
 # Play services (through engage-tv) brings Fragment 1.1.0, whose activity results lint refuses; this raises it.
-androidx-fragment = "1.9.1"
+androidx-fragment = "1.9.2"
 # engage-tv brings WorkManager 2.7.0 and Room 2.2.5, whose R8 rules drop WorkDatabase_Impl's constructor, so a minified
 # build crashes at launch when WorkManager starts; this raises both.
 androidx-work = "2.12.0"

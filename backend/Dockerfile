@@ -11,7 +11,7 @@ RUN mkdir -p /app/lib \
     && mv /dist/bin /app/bin
 
 # Pinned by digest so a rebuild gets the same base; the tag names the JRE it holds.
-FROM eclipse-temurin:25.0.5.1_2-jre-noble@sha256:22979b66470fe2b26bfe2716793388ddcc131cc6965772f1d0383c8154138fdd
+FROM eclipse-temurin:25.0.5.1_2-jre-noble@sha256:4d4dcd22a86e89648ddee73ca484ae307df38d26c33a7475fe0b0458d2da2c0e
 
 # tini reaps the FFmpeg processes the server starts for probes and remuxing, under any container runtime.
 # sqlite3 takes online database backups from inside the container. comskip (GPL, run as its own program) finds commercial breaks in recordings.

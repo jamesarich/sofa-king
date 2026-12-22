@@ -59,7 +59,7 @@ dbus-java = "5.2.2"
 coil = "3.7.0"
 # The open-source licenses screen: its Gradle plugin lists the dependencies at build time, its Compose UI draws them.
 aboutlibraries = "15.3.0"
-exposed = "1.6.1"
+exposed = "1.6.2"
 sqlite = "3.54.1.0"
 logback = "1.6.10"
 zxing = "3.5.4"

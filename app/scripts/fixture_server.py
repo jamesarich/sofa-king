@@ -3,9 +3,10 @@
 simulator: eight channels from one FFmpeg clip (the first as HLS, the rest as endless MPEG-TS), six hours of guide, and
 the lineup adopted. With --shows it also serves a TV shows library of four six-minute episodes that share a theme and
 end credits, whose intros, credits and scrub thumbnails the server finds and makes, with subtitles and spoiler-laden
-summaries; with --movies, a Movies library of 84 titles from A to Z with genres and a trailer, for the letter jump,
-More like this and Extras; with --music, a Music library of two artists, three albums (one a compilation) and their
-short tagged songs, for Now playing, the mini player and the queue; tv-monkey.py asks instead for a short show of two 20-second episodes, which
+summaries; with --movies, a Movies library of 84 titles from A to Z with genres, and on the first a trailer, a cast with
+roles and a collection, for the letter jump, More like this, Extras, Cast and Collections; with --music, a Music library
+of two artists, three albums (one a compilation) and their short tagged songs, for Now playing, the mini player and the
+queue; tv-monkey.py asks instead for a short show of two 20-second episodes, which
 its Maestro flows play to the end. Run directly, it serves until stopped and writes the server's address and token
 to <out>/server.env, for `xcodebuild test` and the like; tv-monkey.py imports it.
 
@@ -68,6 +69,11 @@ MOVIE_WORDS = ['Amber', 'Bright', 'Copper', 'Distant', 'Echo', 'Falling', 'Golde
                'Lunar', 'Midnight', 'Northern', 'Open', 'Paper', 'Quiet', 'Red', 'Silver', 'Tidal', 'Upper', 'Velvet',
                'Winter', 'Xenon', 'Yellow', 'Zero']
 GENRES = ['Drama', 'Comedy', 'Science Fiction']
+# What the first fixture movie's .nfo names: its cast with roles, and a collection it shares with the third movie.
+CAST = [('Ana Reyes', 'Dr. Stone'), ('Tom Hale', 'The Pilot')]
+COLLECTION, COLLECTION_MOVIES = 'Amber Collection', (0, 2)
+# Long enough for a test to find the trailer playing, as the 4-second movie clip is not.
+TRAILER_SECONDS = 30
 # The fixture music: (album artist or None for a compilation, album, year, cover, songs as (title, artist) pairs).
 # The first album has a cover file, the second its cover inside its songs, the compilation none.
 ALBUMS = [
@@ -353,13 +359,16 @@ def intros(base, library):
 
 def movies(library):
     """A Movies library of one short clip under 84 titles, three to a first letter and some with a leading article or
-    a digit, each in its own folder with an .nfo of two genres; the first has a trailer in Trailers and a featurette."""
+    a digit, each in its own folder with an .nfo of two genres; the first has a trailer in Trailers and a featurette, the
+    cast [CAST] with their roles, and a collection with the third ([COLLECTION])."""
     clip = library / 'clip.mp4'
+    trailer = library / 'trailer.mp4'
     library.mkdir(parents=True)
-    subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=size=320x180:rate=10',
-                    '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', '4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
-                    '-preset', 'ultrafast',
-                    '-c:a', 'aac', '-movflags', '+faststart', str(clip)], check=True, timeout=60)
+    for file, seconds in ((clip, 4), (trailer, TRAILER_SECONDS)):
+        subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=size=320x180:rate=10',
+                        '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', str(seconds), '-c:v', 'libx264',
+                        '-pix_fmt', 'yuv420p', '-preset', 'ultrafast',
+                        '-c:a', 'aac', '-movflags', '+faststart', str(file)], check=True, timeout=60)
     titles = [f'{word} {part}' for word in MOVIE_WORDS for part in ('Road', 'House', 'Sky')]
     titles[1], titles[4] = 'The ' + titles[1], 'A ' + titles[4]
     titles += ['2 Hearts', '7 Doors', '10 Rivers', '99 Lanterns', '1984 Again', '3 Bridges']
@@ -369,13 +378,16 @@ def movies(library):
         folder.mkdir()
         shutil.copyfile(clip, folder / f'{name}.mp4')
         genres = ''.join(f'<genre>{GENRES[(i + k) % len(GENRES)]}</genre>' for k in range(2))
-        (folder / f'{name}.nfo').write_text(f'<movie><title>{title}</title><year>{1960 + i}</year>{genres}'
+        cast = ''.join(f'<actor><name>{who}</name><role>{role}</role></actor>' for who, role in CAST) if i == 0 else ''
+        collection = f'<set><name>{COLLECTION}</name></set>' if i in COLLECTION_MOVIES else ''
+        (folder / f'{name}.nfo').write_text(f'<movie><title>{title}</title><year>{1960 + i}</year>{genres}{cast}{collection}'
                                             f'<plot>Fixture movie {i + 1}.</plot><rating>{5 + i % 5}.5</rating></movie>')
         if i == 0:
             (folder / 'Trailers').mkdir()
-            shutil.copyfile(clip, folder / 'Trailers' / f'{title} trailer.mp4')
+            shutil.copyfile(trailer, folder / 'Trailers' / f'{title} trailer.mp4')
             shutil.copyfile(clip, folder / f'{name}-featurette.mp4')
     clip.unlink()
+    trailer.unlink()
     return len(titles)
 
 
@@ -431,6 +443,12 @@ def show_episodes(base):
     season = request(base, f'/api/v1/library/items/{show["id"]}')['children'][0]
     episodes = request(base, f'/api/v1/library/items/{season["id"]}')['children']
     return [e['id'] for e in sorted(episodes, key=lambda e: e.get('episode') or 0)]
+
+
+def movie_id(base, title):
+    """The id of the fixture movie called [title], from a server started with movies_library=True."""
+    library = next(l for l in request(base, '/api/v1/admin/libraries') if l['name'] == 'Movies')
+    return next(m['id'] for m in request(base, f'/api/v1/libraries/{library["id"]}/items?limit=500')['items'] if m['title'] == title)
 
 
 @contextlib.contextmanager

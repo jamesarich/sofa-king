@@ -37,7 +37,7 @@ Both tools share these files at the root:
 
 ## Formatting and static analysis
 
-Kotlin follows IntelliJ IDEA's Kotlin style, which the root `.editorconfig` sets for the IDE and for [ktlint](https://pinterest.github.io/ktlint/), with lines up to 120 characters and no wildcard imports. The `sofaking.lint` convention applies [Spotless](https://github.com/diffplug/spotless) with ktlint to every project's Kotlin sources and Gradle scripts, and [detekt](https://detekt.dev/) to its Kotlin sources, with the [Compose rules](https://mrmans0n.github.io/compose-rules/) where the project uses Compose. `gradle/detekt.yml` and `gradle/detekt-compose.yml` hold what differs from the defaults, each change with its reason. From `app/`, `backend/` or `contract/`:
+Kotlin follows IntelliJ IDEA's Kotlin style, which the root `.editorconfig` sets for the IDE and for [ktlint](https://pinterest.github.io/ktlint/), with lines up to 120 characters and no wildcard imports. The `sofaking.lint` convention applies [Spotless](https://github.com/diffplug/spotless) with ktlint to every project's Kotlin sources and Gradle scripts, and [detekt](https://detekt.dev/) to its Kotlin sources, with the [Compose rules](https://mrmans0n.github.io/compose-rules/) where the project uses Compose. `gradle/detekt.yml` and `gradle/detekt-compose.yml` hold what differs from the defaults, each change with its reason. From `app/` or `contract/`:
 
 ```sh
 ./gradlew spotlessApply   # format
@@ -142,9 +142,10 @@ What runs on a change (a pull request or a push to `main` unless noted; manual r
 | `app/` code, not Markdown, `app/docs/`, `app/maestro/` or the `tv-monkey.py`, `desktop-monkey.py`, `screenshots.py` and `showcase.py` scripts | `ci.yml` |
 | `contract/`, not Markdown | `ci.yml`, `backend.yml` |
 | `backend/`, not Markdown or `backend/docs/` | `backend.yml` |
-| `backend/server/src/main/kotlin/dev/jamesrich/sofaking/backend/playback/` | `backend.yml`, `ci.yml` (the Apple TV remote tests run the server from the tree) |
+| `backend/server/src/main/kotlin/dev/jamesrich/sofaking/backend/playback/`, `backend/server/module.yaml`, `backend/scripts/dist.sh`, `backend/scripts/launcher.sh` | `backend.yml`, `ci.yml` (the Apple TV remote tests and the web key fuzz run the server built from the tree) |
 | The app's `core`, `ui` or `web` module or its build files | `ci.yml`, and `backend.yml` on a push to `main` only (not for `ui` alone) |
 | `gradle/`, `build-logic/`, `.editorconfig` | `ci.yml`, `backend.yml` |
+| `kotlin`, `project.yaml`, `kotlin.module-template.yaml`, `.github/actions/kotlin-toolchain/` | `ci.yml`, `backend.yml` (`kotlin.bat` and `build-plugins/` run `backend.yml` only) |
 | A `*.gradle.kts` or `gradle.properties` file, `gradle/`, `build-logic/` | `dependency-submission.yml`, on a push to `main` only |
 | Markdown, `docs/`, `mkdocs.yml`, the server's OpenAPI document | `docs.yml` |
 | `app/maestro/`, `app/scripts/tv-monkey.py` | `tv-monkey.yml` |

@@ -46,6 +46,8 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SofaKing">
 
+        <profileable android:shell="true" />
+
         <!-- Google TV's pointer remotes, and a mouse on any TV: a hovered control takes focus and a click presses it. -->
         <meta-data android:name="android.software.leanback.supports_touch" android:value="true" />
 
